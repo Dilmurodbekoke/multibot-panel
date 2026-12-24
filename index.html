@@ -233,8 +233,22 @@ html.light .rip{background:rgba(99,102,241,.28)}
 "use strict";
 const tg = window.Telegram && Telegram.WebApp;
 const Q = new URLSearchParams(location.search);
-const API = (Q.get("api") || location.origin).replace(/\/$/, "");
+let API = (Q.get("api") || location.origin).replace(/\/$/, "");
 let BOT = "__BOT__";
+const ONGH = !Q.get("api") && /\.github\.io$/.test(location.hostname);      // BotFather'dagi «Ilovani ochish»: sahifa GitHub'da, botning manzili api.json da
+async function findApi() {
+  if (!ONGH) return true;
+  const owner = location.hostname.split(".")[0], repo = location.pathname.split("/").filter(Boolean)[0] || owner + ".github.io";
+  for (const u of ["https://api.github.com/repos/" + owner + "/" + repo + "/contents/api.json", "api.json?t=" + Date.now()]) {
+    try {
+      const r = await fetch(u, {cache: "no-store", headers: u.startsWith("https://api.github.com") ? {Accept: "application/vnd.github.raw+json"} : {}});
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (j && /^https:\/\/[^\s/?#]+/.test(j.api || "")) { API = j.api.replace(/\/$/, ""); if (j.bot && /^__/.test(BOT)) BOT = j.bot; return true; }
+    } catch (e) {}
+  }
+  return false;
+}
 const app = document.getElementById("app"), nav = document.getElementById("nav");
 let ME = null, VIEW = "home", STACK = [];
 if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor("bg_color"); } catch (e) {} }
@@ -1015,7 +1029,9 @@ async function reload() {
   }
   try {
     const t0 = Date.now();
-    ME = await api("me");
+    if (!(await findApi())) throw new Error("Bot hali manzilini e'lon qilmagan. Bot yoqilganini tekshiring");
+    try { ME = await api("me"); }
+    catch (e) { throw ONGH && /javob|fetch|Failed|Load/i.test(e.message) ? new Error("Bot hozir o'chiq yoki manzili yangilanmoqda. Bir daqiqadan keyin qayta urining") : e; }
     if (/^__/.test(BOT) || !BOT) BOT = ME.bot;
     await new Promise(r => setTimeout(r, Math.max(0, 450 - (Date.now() - t0))));   // yuklanish chiroyli ko'rinib o'tsin
     const start = Q.get("cid");
