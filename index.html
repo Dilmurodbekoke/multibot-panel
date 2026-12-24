@@ -5,7 +5,30 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{--bg:#070b1a;--bg2:#0d1330;--card:rgba(20,27,58,.55);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);--tx:#f4f6ff;--hint:#9aa6c8;--acc:#6d7bff;--acc2:#c86bff;--acc3:#22d3ee;--ok:#22c55e;--no:#f43f5e;--warn:#f59e0b;--r:20px;--shadow:0 14px 40px rgba(0,0,0,.35);--glow:0 0 0 1px rgba(255,255,255,.06),0 10px 30px rgba(80,70,255,.18)}
-html.light{--bg:#eef0ff;--bg2:#f8f4ff;--card:rgba(255,255,255,.72);--card2:rgba(255,255,255,.95);--line:rgba(30,27,75,.09);--tx:#14163a;--hint:#5f6690;--shadow:0 10px 28px rgba(40,40,120,.10);--glow:0 0 0 1px rgba(30,27,75,.05),0 8px 24px rgba(90,80,220,.12)}
+html.light{--bg:#f2f4fb;--bg2:#fbfbff;--card:#ffffff;--card2:#f1f3fa;--line:rgba(24,28,70,.08);--tx:#151936;--hint:#666d91;--acc:#5b5ef0;--acc3:#0891b2;--shadow:0 6px 20px rgba(40,48,120,.08),0 1px 2px rgba(40,48,120,.06);--glow:none}
+/* kunduzgi rejim: toza, yorug', yumshoq soyali */
+html.light .bgfx{background:radial-gradient(120% 70% at 50% -10%,#ffffff,#f2f4fb 60%)}
+html.light .bgfx .aur{mix-blend-mode:normal;opacity:.35;filter:blur(80px)}
+html.light .bgfx .a1{background:radial-gradient(circle,#c7d2fe,transparent 65%)}html.light .bgfx .a2{background:radial-gradient(circle,#fbcfe8,transparent 65%)}
+html.light .bgfx .a3{background:radial-gradient(circle,#a5f3fc,transparent 65%)}html.light .bgfx .a4{background:radial-gradient(circle,#fde68a,transparent 60%);opacity:.3}
+html.light .bgfx .ring{opacity:.5}
+html.light .glass{background:#fff;border:1px solid rgba(24,28,70,.06);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:var(--shadow)}
+html.light .tile::before{opacity:.28}html.light .act::before{opacity:.22}
+html.light .tabs{background:linear-gradient(#f2f4fb 70%,transparent)}
+html.light .tabs button:not(.on),html.light .chips button:not(.on),html.light .chipb,html.light .backb,html.light .mini:not(.success):not(.danger):not(.primary){background:#fff;box-shadow:0 2px 8px rgba(40,48,120,.07)}
+html.light .tabs button.on,html.light .chips button.on{box-shadow:0 6px 16px rgba(99,102,241,.35)}
+html.light .nav{background:rgba(255,255,255,.92);border:1px solid rgba(24,28,70,.06);box-shadow:0 10px 30px rgba(40,48,120,.14)}
+html.light .sheet{background:#f7f8fd}
+html.light .search input,html.light textarea{background:#fff}
+html.light .topbar{background:linear-gradient(#f2f4fb 70%,transparent)}
+html.light .tgtext blockquote{background:#f4f5fb}
+html.light .srow .ri{background:#f1f3fa}
+html.light .log{background:#fff;box-shadow:0 2px 8px rgba(40,48,120,.06)}
+html.light .warnbox{background:#fff7e6;color:#b45309}html.light .okbox{background:#ecfdf5;color:#047857}
+html.light .rt.on{color:#047857}html.light .srow .rv.on{color:#047857}
+html.light .btn:not(.pri):not(.ok):not(.no):not(.warn){background:#fff;box-shadow:0 2px 8px rgba(40,48,120,.07)}
+html.light .btn.pri,html.light .btn.ok,html.light .btn.no,html.light .btn.warn{box-shadow:0 8px 18px rgba(99,102,241,.25)}
+html.light #splash{background:radial-gradient(90% 60% at 50% 40%,#ffffff,#eef0fb 70%)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
 html{background:var(--bg)}
 body{background:transparent;color:var(--tx);font:15px/1.45 -apple-system,system-ui,Roboto,"Segoe UI",sans-serif;min-height:100vh;padding:14px 14px calc(100px + env(safe-area-inset-bottom));overflow-x:hidden}
@@ -153,8 +176,39 @@ textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(109,123,255,.25
 .rt{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--card2);border:1px solid var(--line)}
 .rt.on{background:rgba(34,197,94,.16);color:var(--ok);border-color:rgba(34,197,94,.35)}.rt.no{color:var(--hint)}
 .rt.ed{cursor:pointer}
+/* botdagi sahifa: web ko'rinishi */
+.topbar{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:10px;margin:-14px -14px 10px;padding:10px 14px;background:linear-gradient(var(--bg) 70%,transparent);backdrop-filter:blur(6px)}
+#app.hastop .tabs{top:58px}
+.backb{width:40px;height:40px;border-radius:14px;font-size:26px;line-height:1;font-weight:700;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;place-items:center;padding-bottom:3px}
+.topbar .tt{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptitle{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900;margin:4px 4px 12px;line-height:1.2;text-transform:none}
+.ptitle .pe{width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,rgba(99,102,241,.25),rgba(168,85,247,.25));box-shadow:inset 0 0 0 1px var(--line)}
+.tgtext.fold{max-height:150px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent);margin-bottom:4px}
+.foldbtn{display:block;margin:0 auto 12px;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:800;color:var(--acc);background:var(--card2)}
+.scr{display:flex;flex-direction:column;gap:10px;animation:rise .35s both}
+.rows{padding:4px 0;overflow:hidden}
+.srow{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:9px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.rows .srow:last-child{border-bottom:0}
+.srow .ri{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:19px;background:var(--card2)}
+.srow .ri.success{background:rgba(34,197,94,.16)}.srow .ri.danger{background:rgba(244,63,94,.14)}.srow .ri.primary{background:rgba(99,102,241,.16)}
+.srow .rl{flex:1;min-width:0;font-weight:700;font-size:14.5px;line-height:1.3}
+.srow .rv{flex:none;max-width:42%;padding:5px 10px;border-radius:999px;font-size:12.5px;font-weight:800;background:var(--card2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srow .rv.on{background:rgba(34,197,94,.16);color:var(--ok)}.srow .rv.off{background:rgba(244,63,94,.13);color:var(--no)}
+.srow .go{color:var(--hint);font-size:22px;flex:none}
+.srow.dang .rl{color:var(--no)}.srow:active{background:var(--card2)}
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{display:flex;align-items:center;gap:8px;min-height:52px;padding:10px 12px;border-radius:16px;font-weight:700;font-size:13.5px;text-align:left;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);line-height:1.25}
+.mini .me{font-size:20px;flex:none}
+.mini.success{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;border-color:transparent}
+.mini.danger{background:linear-gradient(135deg,#e11d48,#f43f5e);color:#fff;border-color:transparent}
+.mini.primary{background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;border-color:transparent}
+.foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:2px}
+.chipb{padding:9px 14px;border-radius:999px;font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line);color:var(--hint)}
+.hub{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.hub .act{min-height:96px}
 /* bosilganda sezilsin: to'lqin + siqilish */
-.btn,.kbtn,.act,.row.click,.tile.click,.chips button,.tabs button,.nav button,.seg button,.pre button,.rt.ed,.more2,.sw{position:relative;overflow:hidden;transition:transform .12s,filter .12s}
+.btn,.kbtn,.act,.row.click,.tile.click,.chips button,.tabs button,.nav button,.seg button,.pre button,.rt.ed,.more2,.sw,.srow,.mini,.chipb,.backb,.join{position:relative;overflow:hidden;transition:transform .12s,filter .12s,background .15s}
+.srow:active,.mini:active,.chipb:active,.backb:active{transform:scale(.97);filter:brightness(1.1)}
 .btn:active,.kbtn:active,.act:active,.row.click:active,.tile.click:active,.chips button:active,.tabs button:active,.seg button:active,.pre button:active,.rt.ed:active,.more2:active{transform:scale(.95);filter:brightness(1.15)}
 .rip{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .55s ease-out forwards}
 html.light .rip{background:rgba(99,102,241,.28)}
@@ -205,7 +259,7 @@ function ani(code, size) {   // animatsiyali emoji (Noto). Yuklanmasa oddiy emoj
 }
 document.querySelectorAll("[data-e]").forEach(x => x.replaceWith(ani(x.dataset.e, +x.dataset.s)));
 document.addEventListener("pointerdown", (e) => {   // har bir bosish ko'rinsin va sezilsin
-  const el = e.target.closest(".btn,.kbtn,.act,.row.click,.tile.click,.chips button,.tabs button,.nav button,.seg button,.pre button,.rt.ed,.more2,.join");
+  const el = e.target.closest(".btn,.kbtn,.act,.row.click,.tile.click,.chips button,.tabs button,.nav button,.seg button,.pre button,.rt.ed,.more2,.join,.srow,.mini,.chipb,.backb,.sw,.foldbtn");
   if (!el || el.disabled) return;
   const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement("span");
   s.className = "rip"; s.style.cssText = "width:" + d + "px;height:" + d + "px;left:" + (e.clientX - r.left - d / 2) + "px;top:" + (e.clientY - r.top - d / 2) + "px";
@@ -286,12 +340,13 @@ async function bridgeInto(box, cid, data, opt) {
   const press = (b) => {
     haptic();
     if (b.g !== undefined) { GTAB = "main"; return go("group", b.g); }
-    if (b.d) { if (/\|close$/.test(b.d)) return opt.onClose ? opt.onClose() : back(); return opt.nav ? opt.nav(b.d) : bridgeInto(box, cid, b.d, opt); }
+    if (b.d) { if (/\|close$/.test(b.d)) return opt.onClose ? opt.onClose() : back(); return opt.nav ? opt.nav(b.d, b.t) : bridgeInto(box, cid, b.d, opt); }
     if (b.u && b.u.indexOf("webapp:") === 0) return toast("Siz allaqachon paneldasiz 🙂");
     if (b.u) return openUrl(b.u);
     toast("Bu tugma botning o'zida ishlaydi", "bad"); tg && tg.openTelegramLink && BOT && tg.openTelegramLink("https://t.me/" + BOT);
   };
-  if (r.text) box.append(h("div", {cls: "tgtext glass"}, tgHtml(r.text)));
+  if (opt.hub) { box.append(hubTiles(r.kb, press)); return "hub"; }
+  if (r.text) box.append(...screenText(r.text));
   if (r.input) {
     if (r.input.photo) box.append(h("div", {cls: "warnbox"}, "📎 Bu yerga rasm yoki fayl kerak. Uni botning o'ziga yuboring."), h("button", {cls: "btn pri", style: "margin-bottom:12px", on: {click: () => tg.openTelegramLink("https://t.me/" + BOT)}}, "🤖 Botga o'tish"));
     else {
@@ -301,19 +356,98 @@ async function bridgeInto(box, cid, data, opt) {
           h("button", {cls: "btn pri", on: {click: () => { if (!ta.value.trim()) return toast("Matn yozing", "bad"); bridgeInto(box, cid, data, Object.assign({}, opt, {input: ta.value})); }}}, "📤 Yuborish"))));
     }
   }
-  const kb = h("div", {cls: "kb"});
-  r.kb.forEach(row => {
-    const line = h("div", {cls: "kbr", style: "grid-template-columns:repeat(" + row.length + ",1fr)"});
-    row.forEach(b => line.append(h("button", {cls: "kbtn " + (b.s || "") + (b.bot ? " botonly" : "") + (b.u && b.u.indexOf("webapp:") ? " url" : ""), on: {click: () => press(b)}}, b.t)));
-    kb.append(line);
-  });
-  box.append(kb);
+  box.append(screenButtons(r.kb, press));
   if (opt.scroll !== false && box.getBoundingClientRect().top < 0) box.scrollIntoView({behavior: "smooth", block: "start"});
+  return String(r.text || "").split("\n")[0].replace(/<[^>]+>/g, "").trim();
 }
+// ---- botdagi sahifani web'ning o'z ko'rinishida chizish
+const TOGGLE_RE = /^(✅|❌|☑️|🔒)\s*(.+?):\s*(yoqilgan|o'chiq|ochiq|yopiq|ha|yo'q|yoqiq|o'chirilgan)$/i;
+const VALUE_RE = /^(✅|❌)\s*(.+?):\s*(.+)$/;
+const EDIT_RE = /^(✏️|✏|🕐|⏰|⏱)\s*(.+?):\s*(.+)$/;
+const BACK_RE = /^(⬅️|🏠|↩️|◀️ Orqaga)|Bosh sahifa|^⬅/;
+const PAGER_RE = /^(◀️|▶️)\s*(Oldingi|Keyingi)/;
+const LEAD_EMO = /^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:\uFE0F|\u200D(?:\p{Extended_Pictographic}))*)\s*/u;
+function splitEmo(t) { const m = t.match(LEAD_EMO); return m ? [m[1], t.slice(m[0].length)] : ["", t]; }
+function screenText(html) {
+  const plain = String(html || "");
+  const nl = plain.indexOf("\n"), first = (nl < 0 ? plain : plain.slice(0, nl)), rest = nl < 0 ? "" : plain.slice(nl + 1).replace(/^\s+/, "");
+  const firstTxt = first.replace(/<[^>]+>/g, "");
+  const isTitle = firstTxt.length && firstTxt.length < 70 && (/<b>/.test(first) || firstTxt === firstTxt.toUpperCase());
+  const out = [];
+  if (isTitle) { const [e, t] = splitEmo(firstTxt.trim()); out.push(h("div", {cls: "ptitle"}, e ? h("span", {cls: "pe"}, e) : null, h("span", null, t))); }
+  const body = isTitle ? rest : plain;
+  if (body.replace(/<[^>]+>/g, "").trim()) {
+    const card = h("div", {cls: "tgtext glass"}, tgHtml(body));
+    if (body.replace(/<[^>]+>/g, "").length > 420) {
+      card.classList.add("fold");
+      const more = h("button", {cls: "foldbtn"}, "Batafsil o'qish ▾");
+      more.onclick = () => { card.classList.toggle("fold"); more.textContent = card.classList.contains("fold") ? "Batafsil o'qish ▾" : "Yig'ish ▴"; };
+      out.push(card, more);
+    } else out.push(card);
+  }
+  return out;
+}
+function screenButtons(kb, press) {
+  const wrap = h("div", {cls: "scr"}), foot = h("div", {cls: "foot"}), segs = [];
+  let cur = null;
+  const put = (type, el) => { if (!cur || cur.type !== type) { cur = {type, els: []}; segs.push(cur); } cur.els.push(el); };
+  kb.forEach(row => {
+    row.forEach(b => {
+      const t = b.t || "", click = () => press(b);
+      if (BACK_RE.test(t) || /^✖️ Yopish/.test(t) || PAGER_RE.test(t)) { foot.append(h("button", {cls: "chipb", on: {click}}, t)); return; }
+      let m;
+      if ((m = t.match(TOGGLE_RE))) {
+        const on = m[1] === "✅" || m[1] === "☑️", [e, lb] = splitEmo(m[2]);
+        put("list", h("button", {cls: "srow", on: {click}}, h("span", {cls: "ri"}, e || (on ? "🟢" : "⚪")), h("span", {cls: "rl"}, lb), h("span", {cls: "sw" + (on ? " on" : "")})));
+        return;
+      }
+      if ((m = t.match(EDIT_RE)) || (m = t.match(VALUE_RE))) {
+        const [e, lb] = splitEmo(m[2]), on = m[1] === "✅", off = m[1] === "❌";
+        put("list", h("button", {cls: "srow", on: {click}}, h("span", {cls: "ri"}, e || (on ? "🟢" : off ? "🔴" : "✏️")), h("span", {cls: "rl"}, lb), h("span", {cls: "rv" + (off ? " off" : on ? " on" : "")}, m[3]), h("span", {cls: "go"}, "›")));
+        return;
+      }
+      const mark = /✓$/.test(t) ? "on" : /✕$/.test(t) ? "off" : "";
+      const [e, lb] = splitEmo(t.replace(/\s*[✓✕]$/, ""));
+      if (row.length >= 2 && !mark) {
+        const picked = row.some(x => x.s === "success") && b.s !== "success" ? "" : (b.s || "");   // tanlovlar qatorida faqat tanlangani rangli
+        put("grid", h("button", {cls: "mini " + picked + (b.bot ? " botonly" : ""), on: {click}}, h("span", {cls: "me"}, e || "▫️"), h("span", null, lb)));
+        return;
+      }
+      put("list", h("button", {cls: "srow" + (b.s === "danger" ? " dang" : "") + (b.bot ? " botonly" : ""), on: {click}}, h("span", {cls: "ri " + (b.s || "")}, e || "•"), h("span", {cls: "rl"}, lb),
+        mark ? h("span", {cls: "sw" + (mark === "on" ? " on" : "")}) : h("span", {cls: "go"}, b.u ? "↗" : "›")));
+    });
+  });
+  segs.forEach(sg => wrap.append(h("div", {cls: sg.type === "list" ? "rows glass" : "minis"}, sg.els)));
+  if (foot.children.length) wrap.append(foot);
+  return wrap;
+}
+function hubTiles(kb, press) {
+  const g = h("div", {cls: "hub"});
+  let i = 0;
+  kb.flat().forEach(b => {
+    const t = b.t || "";
+    if (BACK_RE.test(t) || PAGER_RE.test(t) || /Yopish/.test(t) || b.bot) return;
+    const [e, lb] = splitEmo(t.replace(TOGGLE_RE, "$1 $2").replace(/^(✅|❌)\s*/, ""));
+    g.append(h("button", {cls: "act glass", style: "--tc:" + TC[i % TC.length] + ";animation-delay:" + (i++) * 25 + "ms", on: {click: () => press(b)}}, h("span", {cls: "e"}, e || "⚙️"), h("span", null, lb.replace(/\s*·.*$/, ""))));
+  });
+  return g;
+}
+let PANEL_BACK = null;
 const PANELVIEW = function (a) {
-  if (a.title) app.append(h("div", {cls: "crumb"}, "🎛 ", a.title));
   const box = h("div"); app.append(box);
-  bridgeInto(box, a.cid, a.data, {nav: (d) => go("panel", {cid: a.cid, data: d, title: a.title})});
+  const hist = []; let curData = a.data, curTitle = null;
+  const opts = {};
+  const show = async (d) => {
+    const before = curTitle;
+    const t = await bridgeInto(box, a.cid, d, opts);
+    if (t && before && t !== before) { hist.push(curData); window.scrollTo({top: 0, behavior: "smooth"}); }   // boshqa sahifa ochildi: «Orqaga» shu yerga qaytaradi
+    if (t && t !== before) curData = d;                // yoqgich bosilsa sahifa o'zi qoladi
+    if (t) curTitle = t;
+  };
+  opts.nav = (d) => show(d);
+  opts.onClose = () => back();
+  PANEL_BACK = () => { if (!hist.length) return false; const d = hist.pop(); bridgeInto(box, a.cid, d, opts).then(t => { curTitle = t; curData = d; }); return true; };
+  bridgeInto(box, a.cid, a.data, opts).then(t => { curTitle = t; });
 };
 function skel(n) { return Array.from({length: n || 4}, () => h("div", {cls: "skel"})); }
 function empty(code, text) { return h("div", {cls: "empty"}, ani(code, 64), h("div", null, text)); }
@@ -321,7 +455,7 @@ function setBack(on) { if (!tg || !tg.BackButton) return; on ? tg.BackButton.sho
 if (tg && tg.BackButton) tg.BackButton.onClick(() => back());
 function go(view, arg, push) { if (push !== false) STACK.push([VIEW, CUR]); VIEW = view; CUR = arg; render(); }
 let CUR = null;
-function back() { closeSheet(); if (STACK.length) { const [v, a] = STACK.pop(); VIEW = v; CUR = a; render(); } }
+function back() { if (sheetEl) return closeSheet(); if (VIEW === "panel" && PANEL_BACK && PANEL_BACK()) return; closeSheet(); if (STACK.length) { const [v, a] = STACK.pop(); VIEW = v; CUR = a; render(); } }
 
 // ---- oyna
 let sheetEl, sheetBg;
@@ -349,6 +483,8 @@ function render() {
   nav.innerHTML = "";
   nav.style.display = tabs.length > 1 ? "flex" : "none";
   for (const [v, icon, label] of tabs) nav.appendChild(h("button", {cls: v === rootOf(VIEW) ? "on" : "", on: {click: () => { haptic(); STACK = []; VIEW = v; CUR = null; render(); }}}, h("span", {cls: "i"}, icon), label));
+  app.classList.toggle("hastop", STACK.length > 0);
+  if (STACK.length) app.append(h("div", {cls: "topbar"}, h("button", {cls: "backb", on: {click: () => { haptic(); back(); }}}, "‹"), h("div", {cls: "tt"}, (CUR && CUR.title) || {group: "Guruh boshqaruvi", panel: "Bo'lim", people: "Odamlar", rooms: "Guruhlar"}[VIEW] || "")));
   const fn = VIEWS[VIEW] || VIEWS.home;
   fn(CUR);
 }
@@ -371,10 +507,8 @@ VIEWS.home = async function () {
    ["1f916", fmt(o.started), "START bosgan", () => go("people", "started")], ["1f451", fmt(o.owners), "Guruh egalari", () => go("people", "owners")], ["2705", fmt(o.phones), "Raqam tasdiqlagan", () => go("people", "phone")],
    ["1f48e", fmt(o.vip), "VIP guruhlar", () => go("rooms")], ["1f440", fmt(o.today), "24 soatda kirgan"], ["1f6a8", fmt(o.errs), "24 soatda xato"], ["1f381", fmt(o.orders + o.asks), "Yangi so'rovlar"]]
     .forEach((x, i) => box.append(tile(x[0], x[1], x[2], x[3], i)));
-  app.append(sec("1f451", "Bot egasi paneli"), acts([["📢", "Xabar tarqatish", () => panel("own|cast", null, "Xabar tarqatish")], ["💎", "VIP va tariflar", () => panel("own|vip", null, "VIP")], ["🛍", "Buyurtmalar", () => panel("own|orders", null, "Buyurtmalar")],
-    ["🌍", "Bot rejimi", () => panel("own|mode", null, "Bot rejimi")], ["📝", "Bot matnlari", () => panel("own|texts", null, "Bot matnlari")], ["🔗", "Havolalar", () => panel("own|links", null, "Havolalar")],
-    ["🧩", "Funksiyalar", () => panel("own|funcs", null, "Funksiyalar")], ["🚨", "Xatolar", () => panel("own|errs", null, "Xatolar")], ["💾", "Zaxira", () => panel("own|backup", null, "Zaxira")],
-    ["🛡", "Firibgarlar", () => panel("own|scams", null, "Firibgarlar")], ["📱", "Mini App", () => panel("own|app", null, "Mini App")], ["🎛", "Hammasi", () => panel("own|home", null, "Bot egasi")]]));
+  const hubBox = h("div"); app.append(sec("1f451", "Bot egasi paneli"), hubBox);
+  bridgeInto(hubBox, null, "own|home", {hub: true, scroll: false, nav: (d, t) => go("panel", {cid: null, data: d, title: splitEmo(t || "")[1]})});
   app.append(sec("26a1", "Tezkor"));
   const main = ME.manage.find(r => r.main);
   app.append(h("div", {cls: "btns"},
@@ -533,7 +667,7 @@ VIEWS.group = async function (cid) {
     h("div", {style: "min-width:0"}, h("div", {cls: "hname"}, g.title), h("div", {cls: "hsub"}, fmt(g.members) + " a'zo" + (g.username ? " · @" + g.username : "")),
       g.main ? h("span", {cls: "chip gold"}, "⭐ Asosiy guruh") : null, g.vip ? h("span", {cls: "chip gold"}, "💎 VIP") : null, g.paused ? h("span", {cls: "chip red"}, "⏸ To'xtatilgan") : null, !g.strong ? h("span", {cls: "chip"}, "🌿 Oddiy panel") : h("span", {cls: "chip"}, "🧰 Kuchli panel"),
       g.boss ? h("div", {cls: "hsub", style: "margin-top:6px"}, "👑 Egasi: ", h("a", {href: "#", style: "color:#fff;font-weight:800", on: {click: (e) => { e.preventDefault(); ME.owner ? openPerson(g.boss) : openAccount(g.boss); }}}, g.boss.name)) : null));
-  const tabs = [["main", "📊 Umumiy"], ["set", "⚙️ Sozlamalar"], ["full", "🎛 To'liq panel"], ["mem", "👥 A'zolar"], ["adm", "🛡 Adminlar"], ["log", "🧾 Harakatlar"], ["txt", "📝 Matnlar"]];
+  const tabs = [["main", "📊 Umumiy"], ["all", "🧩 Bo'limlar"], ["set", "⚙️ Sozlamalar"], ["mem", "👥 A'zolar"], ["adm", "🛡 Adminlar"], ["log", "🧾 Jurnal"]];
   if (g.vipfeats) tabs.push(["vip", "💎 VIP"]);
   if (ME.owner && !g.main) tabs.push(["own", "👑 Ega amallari"]);
   if (g.kind === "channel") tabs.splice(2, 1);
@@ -596,6 +730,8 @@ GT.set = function (box, g, cid) {
   box.append(h("div", {cls: "search"}, inp));
   if (!g.strong) box.append(h("div", {cls: "warnbox"}, "🌿 Oddiy panel: jazolar va murakkab sozlamalarni bot egasi ochib beradi."));
   box.append(list); draw();
+  box.append(sec("1f4ac", "Bot yozadigan matnlar"));
+  const tb = h("div"); box.append(tb); GT.txt(tb, g, cid);
 };
 async function save(cid, y, it, v, done) {
   try { const r = await api("set", {cid, y, k: it.k, v}); it.v = r.v; toast("✅ " + (r.note || "Saqlandi"), "good"); done && done(true); }
@@ -699,6 +835,11 @@ async function openMember(u, cid) {
   }
   body.append(h("div", {cls: "btns"}, h("button", {cls: "btn pri", on: {click: () => openAccount(p, cid)}}, "🔗 Akkauntni ochish"), ME.owner && p.started ? h("button", {cls: "btn ok", on: {click: () => writeTo(p)}}, "✉️ Xabar yozish") : null));
 }
+GT.all = function (box, g, cid) {
+  box.append(h("div", {cls: "hsub", style: "margin:0 4px 12px"}, "Botning hamma bo'limi shu yerda. Bosing: sahifa ochiladi, hamma narsani o'zgartirasiz."));
+  const inner = h("div"); box.append(inner);
+  bridgeInto(inner, cid, "p|home", {hub: true, nav: (d, t) => go("panel", {cid, data: d, title: splitEmo(t || "")[1]})});
+};
 GT.full = function (box, g, cid) {
   box.append(h("div", {cls: "hsub", style: "margin:0 4px 10px"}, "Botdagi tugmali panelning o'zi: har bir tugma shu yerda ham ishlaydi."));
   const inner = h("div"); box.append(inner);
