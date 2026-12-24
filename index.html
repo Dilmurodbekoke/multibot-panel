@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Multi-Bot · Panel</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#0f172a);--card:var(--tg-theme-secondary-bg-color,#1e293b);--tx:var(--tg-theme-text-color,#f1f5f9);--hint:var(--tg-theme-hint-color,#94a3b8);--acc:var(--tg-theme-button-color,#3b82f6);--acctx:var(--tg-theme-button-text-color,#fff);--ok:#22c55e;--no:#ef4444}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:15px/1.4 -apple-system,system-ui,Roboto,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);padding:16px 14px 96px}
+h1{font-size:21px;margin:2px 0}.sub{color:var(--hint);font-size:13.5px;margin-bottom:14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 14px;padding:0 14px 2px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:9px 14px;border-radius:999px;background:var(--card);color:var(--tx);border:0;font-size:14px;font-weight:600}
+.tab.on{background:var(--acc);color:var(--acctx)}
+.card{background:var(--card);border-radius:16px;padding:13px 14px;margin-bottom:10px;transition:box-shadow .2s}
+.card.ch{box-shadow:0 0 0 2px var(--acc)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lbl{font-weight:600}.hint{color:var(--hint);font-size:12.5px;margin-top:4px}
+.sw{position:relative;width:52px;height:31px;flex:none;border-radius:16px;background:var(--no);border:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:var(--ok)}.sw.on::after{left:24px}
+.seg{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.seg button{flex:1;min-width:72px;padding:9px 6px;border-radius:11px;border:0;background:rgba(127,127,127,.16);color:var(--tx);font-size:13px;font-weight:600}
+.seg button.on{background:var(--ok);color:#fff}.seg button.on.off{background:var(--no)}
+.num{display:flex;align-items:center;gap:8px;margin-top:10px}
+.num button{width:42px;height:40px;border-radius:11px;border:0;background:rgba(127,127,127,.16);color:var(--tx);font-size:21px}
+.num input{flex:1;min-width:0;height:40px;border-radius:11px;border:1px solid rgba(127,127,127,.3);background:transparent;color:var(--tx);text-align:center;font-size:17px}
+.lock{opacity:.6}.badge{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(234,179,8,.18);color:#eab308;margin-left:6px;white-space:nowrap}
+.warn{background:rgba(239,68,68,.14);color:#fca5a5;border-radius:14px;padding:11px 13px;margin-bottom:14px;font-size:14px}
+#save{position:fixed;left:14px;right:14px;bottom:14px;height:52px;border:0;border-radius:15px;background:var(--ok);color:#fff;font-size:16px;font-weight:700;display:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+</style></head><body>
+<h1 id="ttl">⚙️ Guruh sozlamalari</h1><div class="sub" id="sub"></div>
+<div id="msg"></div><div class="tabs" id="tabs"></div><div id="list"></div><button id="save"></button>
+<script>
+const S = {"v": "5dd28116", "parts": [{"t": "🛡 Himoya", "items": [{"k": "link", "y": "f", "l": "🔗 Havola va reklama", "h": "Saytlar, t.me havolalar, matn ichiga yashirilgan havolalar va begona kanallarning @nomi. Odamni belgilash (@ism) mumkin.", "o": ["off", "del", "warn", "mute"]}, {"k": "word", "y": "f", "l": "🤬 So'kinish", "h": "O'zbekcha va ruscha so'kinishlarni bot o'zi biladi, yashirib yozilganini ham (s.u.k.a). Siz qo'shgan so'zlar ham shu yerda.", "o": ["off", "del", "warn", "mute"]}, {"k": "adult", "y": "f", "l": "🔞 18+ so'zlar", "h": "Uyatsiz so'zlar: tayyor ro'yxat ichida bor, o'zingiznikini ham qo'shasiz.", "o": ["off", "del", "warn", "mute"]}, {"k": "media", "y": "f", "l": "🖼 Media", "h": "Oddiy a'zolar nima yubora olishini tanlaysiz.", "o": ["off", "del", "warn", "mute"]}, {"k": "length", "y": "f", "l": "📏 Uzun xabar", "h": "Belgilangan uzunlikdan oshgan xabarlar.", "o": ["off", "del", "warn", "mute"]}, {"k": "flood", "y": "f", "l": "🌊 Ko'p xabar (flud)", "h": "Qisqa vaqt ichida ketma-ket ko'p yozish.", "o": ["off", "del", "warn", "mute"]}, {"k": "repeat", "y": "f", "l": "🔁 Takror xabar", "h": "Bir xil xabarni 10 daqiqada 3 marta yuborish.", "o": ["off", "del", "warn", "mute"]}, {"k": "forward", "y": "f", "l": "↪️ Kanaldan uzatish", "h": "Boshqa kanal yoki guruhdan uzatilgan xabar va iqtiboslar. O'z kanalingizdan uzatish mumkin.", "o": ["off", "del", "warn", "mute"]}, {"k": "sender", "y": "f", "l": "🎭 Kanal nomidan yozish", "h": "Shaxsiy akkaunt o'rniga kanal nomidan yozish. Reklamachilar ko'p ishlatadi.", "o": ["off", "del"]}, {"k": "name", "y": "f", "l": "🆔 Reklama ismlar", "h": "Ismiga havola, begona kanal nomi yoki yomon so'z yozib olgan odamning xabarlari.", "o": ["off", "del", "warn", "mute"]}, {"k": "prof", "y": "f", "l": "🔞 Uyatsiz nik va bio", "h": "Niki, username'i yoki tarjimai holida uyatsiz so'z bor odamning, pul evaziga tanishish taklif qilganning xabarlari. Bot nimani tuzatish kerakligini tushuntiradi, tuzatsa o'zi ochadi.", "o": ["off", "del", "warn", "mute"]}, {"k": "lure", "y": "f", "l": "🎣 Odam o'g'irlash", "h": "«Profilimda guruh bor, qo'shiling» deb yozadiganlar. Xohlasangiz, tarjimai holiga guruh havolasini qo'yib olganlar ham.", "o": ["off", "del", "warn", "mute"]}, {"k": "alpha", "y": "f", "l": "🌐 Begona alifbolar", "h": "Xitoycha, hindcha kabi yozuvdagi spam. Qaysi alifbolar taqiqlanishini tanlaysiz.", "o": ["off", "del", "warn", "mute"]}, {"k": "edit", "y": "f", "l": "✏️ Tahrirlangan xabar", "h": "Yozib bo'lib, keyin o'zgartirilgan xabarlar. Reklama yashirishda ishlatiladi.", "o": ["off", "del", "warn", "mute"]}, {"k": "spam_net", "y": "b", "l": "🕸 Guruhlararo spam bahosi"}, {"k": "kind_on", "y": "b", "l": "❤️ Faol a'zolarni asrash"}, {"k": "bio_link", "y": "b", "l": "🔗 Bio'dagi havola ham"}, {"k": "bot_block", "y": "b", "l": "🤖 Begona botni chiqarish"}, {"k": "cmd_clean", "y": "b", "l": "🧹 Begona buyruqni o'chirish"}]}, {"t": "⚖️ Jazolar", "items": [{"k": "mute_min", "y": "n", "l": "«Mute» jazosining muddati", "mn": 1, "mx": 10080, "u": "daqiqa"}, {"k": "warn_max", "y": "n", "l": "Nechanchi ogohlantirishda mute", "mn": 1, "mx": 10, "u": "ta"}, {"k": "warn_mute", "y": "n", "l": "Ogohlantirish to'lganda mute", "mn": 1, "mx": 10080, "u": "daqiqa"}, {"k": "warn_days", "y": "n", "l": "Ogohlantirish necha kunda kuyadi", "mn": 1, "mx": 365, "u": "kun"}, {"k": "hand_mute", "y": "n", "l": "Vaqti aytilmagan /mute", "mn": 1, "mx": 525600, "u": "daqiqa"}, {"k": "prof_n", "y": "n", "l": "Necha marta tushuntirsin, keyin jim qilsin", "mn": 1, "mx": 10, "u": "marta"}, {"k": "prof_mute", "y": "n", "l": "Shunda qancha vaqt jim qilsin", "mn": 5, "mx": 10080, "u": "daqiqa"}, {"k": "flood_n", "y": "n", "l": "Xabarlar soni", "mn": 2, "mx": 50, "u": "ta"}, {"k": "flood_sec", "y": "n", "l": "Vaqt oralig'i", "mn": 2, "mx": 600, "u": "soniya"}, {"k": "max_len", "y": "n", "l": "Eng uzun xabar", "mn": 50, "mx": 4000, "u": "belgi"}, {"k": "brake_n", "y": "n", "l": "10 daqiqada nechta odam jazolansa, bot o'zini to'xtatadi (0 = to'xtatmaydi)", "mn": 0, "mx": 50, "u": "ta"}]}, {"t": "🚪 Kirish", "items": [{"k": "cap_on", "y": "b", "l": "🧠 Captcha"}, {"k": "raid_on", "y": "b", "l": "🚨 Nakrutka xabari"}, {"k": "raid_cap", "y": "b", "l": "🚨 Nakrutkada o'zi yonsin"}, {"k": "req_on", "y": "b", "l": "✅ So'rovni o'zi qabul qilsin"}, {"k": "req_cap", "y": "b", "l": "🧠 So'rovda captcha"}, {"k": "req_hi", "y": "b", "l": "👋 Qabul qilinganga salom"}, {"k": "welcome_on", "y": "b", "l": "👋 Kutib olish xabari"}, {"k": "wel_once", "y": "b", "l": "👋 Faqat birinchi kirganda"}, {"k": "back_on", "y": "b", "l": "💌 Chiqqanga shaxsiy xabar"}, {"k": "clean_on", "y": "b", "l": "🧹 Kirdi-chiqdini tozalash"}, {"k": "cap_min", "y": "n", "l": "Captcha uchun beriladigan vaqt", "mn": 1, "mx": 60, "u": "daqiqa"}, {"k": "raid_n", "y": "n", "l": "1 daqiqada shuncha odam kirsa — xabar", "mn": 5, "mx": 500, "u": "ta"}, {"k": "welcome_min", "y": "n", "l": "Salom xabari necha daqiqada o'chadi (0 = o'chmaydi)", "mn": 0, "mx": 1440, "u": "daqiqa"}]}, {"t": "🔥 Aktivlik", "items": [{"k": "quiz_auto", "y": "b", "l": "🧠 Kunlik viktorina"}, {"k": "ice_on", "y": "b", "l": "💬 Jimlikni buzish"}, {"k": "morn_on", "y": "b", "l": "☀️ Tong salomi"}, {"k": "streak_on", "y": "b", "l": "🔥 Ketma-ket kunlar"}, {"k": "top_on", "y": "b", "l": "🏆 Haftalik TOP e'loni"}, {"k": "stat_img", "y": "b", "l": "🖼 Rasmli statistika"}, {"k": "lvl_on", "y": "b", "l": "🎉 Yangi daraja tabrigi"}, {"k": "thx_on", "y": "b", "l": "🤝 Hurmat tizimi"}, {"k": "tag_on", "y": "b", "l": "🔔 Belgilash xabari"}, {"k": "game_all", "y": "b", "l": "🎮 O'yinni hamma boshlasin"}, {"k": "vc_on", "y": "b", "l": "🎙 Video chat qo'riqchisi"}, {"k": "vc_tag", "y": "b", "l": "👑 Adminlarni belgilash"}, {"k": "vct_on", "y": "b", "l": "😡 Chatni o'chirib-yoqmang"}, {"k": "ice_min", "y": "n", "l": "Guruh necha daqiqa jim tursa, bot gap boshlasin", "mn": 15, "mx": 1440, "u": "daqiqa"}, {"k": "quiz_dn", "y": "n", "l": "Kunlik viktorinada savollar", "mn": 3, "mx": 40, "u": "ta"}, {"k": "note_sec", "y": "n", "l": "Bot ogohlantirishi necha soniyada o'chadi (0 = o'chmaydi)", "mn": 0, "mx": 3600, "u": "soniya"}, {"k": "media_min", "y": "n", "l": "Media necha daqiqada o'chadi (0 = o'chmaydi)", "mn": 0, "mx": 2800, "u": "daqiqa"}]}, {"t": "⚙️ Boshqa", "items": [{"k": "night_on", "y": "b", "l": "🌙 Tungi rejim"}, {"k": "report_on", "y": "b", "l": "📬 Kunlik hisobot"}, {"k": "shop_on", "y": "b", "l": "🛒 Ball do'koni"}, {"k": "send_on", "y": "b", "l": "💎 Do'stga ball berish"}, {"k": "watch_on", "y": "b", "l": "👁 Adminlar nazorati"}, {"k": "pros_on", "y": "b", "l": "👑 Pro-adminlar ishlasin"}, {"k": "adm_ban", "y": "b", "l": "👮 Adminlar ham ban qilsin"}, {"k": "adm_game", "y": "b", "l": "🧠 Adminlarga ruxsat"}]}], "acts": {"off": "O'chiq", "del": "Faqat o'chirish", "warn": "Ogohlantirish", "mute": "Mute"}};
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const P = new URLSearchParams(location.search);
+const Q = {c: P.get("c") || "", v: P.get("v") || "", t: P.get("t") || "", f: P.get("f") || "", b: P.get("b") || "", n: (P.get("n") || "").split(","), e: P.get("e") === "1"};
+const FM = {o: "off", d: "del", w: "warn", m: "mute"};
+const cur = {}, orig = {}, item = {};
+let fi = 0, bi = 0, ni = 0;
+for (const p of S.parts) for (const it of p.items) {
+  item[it.k] = it;
+  if (it.y === "f") { const c = Q.f[fi++]; if (!c || c === "-") { it.hide = 1; continue; } cur[it.k] = FM[c] || "off"; }
+  else if (it.y === "b") { const c = Q.b[bi++]; if (!c || c === "-") { it.hide = 1; continue; } if (c === "x") it.lock = 1; cur[it.k] = c === "1" ? 1 : 0; }
+  else { const s = Q.n[ni++]; if (s === undefined || s === "") { it.hide = 1; continue; } cur[it.k] = parseInt(s, 10); }
+  orig[it.k] = cur[it.k];
+}
+const $ = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const alertMsg = (m) => tg && tg.showAlert ? tg.showAlert(m) : alert(m);
+const haptic = () => { try { tg.HapticFeedback.selectionChanged(); } catch (e) {} };
+document.getElementById("sub").textContent = Q.t ? "👥 " + Q.t : "";
+const box = document.getElementById("msg");
+let ok = true;
+if (!Q.c || !Q.v) { ok = false; box.appendChild($("div", "warn", "Bu sahifani botdagi «📱 Panelni ochish» tugmasi orqali oching.")); }
+else if (Q.v !== S.v) { ok = false; box.appendChild($("div", "warn", "Bu sahifa botning boshqa versiyasi uchun. Bot egasi yangi index.html faylini saytga qayta yuklashi kerak.")); }
+const parts = S.parts.filter(p => p.items.some(it => !it.hide));
+let tab = 0;
+const tabs = document.getElementById("tabs"), list = document.getElementById("list"), save = document.getElementById("save");
+function changed() { return Object.keys(cur).filter(k => cur[k] !== orig[k]); }
+function refresh() {
+  const n = changed().length;
+  save.style.display = ok && n ? "block" : "none";
+  save.textContent = "💾 Saqlash (" + n + ")";
+}
+function draw() {
+  tabs.innerHTML = ""; list.innerHTML = "";
+  parts.forEach((p, i) => { const b = $("button", "tab" + (i === tab ? " on" : ""), p.t); b.onclick = () => { tab = i; haptic(); draw(); }; tabs.appendChild(b); });
+  if (!parts.length) return;
+  for (const it of parts[tab].items) {
+    if (it.hide) continue;
+    const card = $("div", "card" + (cur[it.k] !== orig[it.k] ? " ch" : "") + (it.lock ? " lock" : ""));
+    if (it.y === "b") {
+      const row = $("div", "row"), l = $("div", "lbl", it.l);
+      if (it.lock) l.appendChild($("span", "badge", "🔒 VIP"));
+      const sw = $("button", "sw" + (cur[it.k] ? " on" : ""));
+      sw.onclick = () => { if (it.lock) return alertMsg("Bu VIP funksiya. Yoqish uchun bot egasiga yozing."); cur[it.k] = cur[it.k] ? 0 : 1; haptic(); draw(); };
+      row.appendChild(l); row.appendChild(sw); card.appendChild(row);
+    } else if (it.y === "f") {
+      card.appendChild($("div", "lbl", it.l)); card.appendChild($("div", "hint", it.h));
+      const seg = $("div", "seg");
+      let opts = Q.e ? it.o.filter(a => a === "off" || a === "del") : it.o;
+      if (opts.indexOf(cur[it.k]) < 0) opts = opts.concat([cur[it.k]]);
+      for (const a of opts) {
+        const b = $("button", (a === cur[it.k] ? "on" : "") + (a === "off" ? " off" : ""), S.acts[a]);
+        b.onclick = () => { cur[it.k] = a; haptic(); draw(); };
+        seg.appendChild(b);
+      }
+      card.appendChild(seg);
+    } else {
+      card.appendChild($("div", "lbl", it.l));
+      card.appendChild($("div", "hint", it.mn + " dan " + it.mx + " gacha, " + it.u));
+      const row = $("div", "num"), minus = $("button", "", "−"), plus = $("button", "", "+"), inp = $("input");
+      inp.type = "number"; inp.inputMode = "numeric"; inp.min = it.mn; inp.max = it.mx; inp.value = cur[it.k];
+      const step = it.mx <= 20 ? 1 : it.mx <= 600 ? 5 : 10;
+      const set = (v) => { v = Math.max(it.mn, Math.min(it.mx, isNaN(v) ? orig[it.k] : v)); cur[it.k] = v; inp.value = v; card.className = "card" + (v !== orig[it.k] ? " ch" : ""); refresh(); };
+      minus.onclick = () => { haptic(); set(cur[it.k] - step); };
+      plus.onclick = () => { haptic(); set(cur[it.k] + step); };
+      inp.onchange = () => set(parseInt(inp.value, 10));
+      row.appendChild(minus); row.appendChild(inp); row.appendChild(plus); card.appendChild(row);
+    }
+    list.appendChild(card);
+  }
+  refresh();
+}
+save.onclick = () => {
+  const out = {v: S.v, c: Q.c, f: {}, b: {}, n: {}};
+  for (const k of changed()) out[item[k].y][k] = cur[k];
+  const data = JSON.stringify(out);
+  if (!tg || !tg.sendData || tg.platform === "unknown") return alertMsg("Sahifani Telegram ichida, botdagi tugma orqali oching.");
+  if (data.length > 4000) return alertMsg("O'zgarish juda ko'p. Bir qismini saqlab, keyin qolganini qiling.");
+  tg.sendData(data);
+};
+draw();
+</script></body></html>
