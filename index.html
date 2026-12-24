@@ -153,6 +153,16 @@ textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(109,123,255,.25
 .rt{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--card2);border:1px solid var(--line)}
 .rt.on{background:rgba(34,197,94,.16);color:var(--ok);border-color:rgba(34,197,94,.35)}.rt.no{color:var(--hint)}
 .rt.ed{cursor:pointer}
+/* bosilganda sezilsin: to'lqin + siqilish */
+.btn,.kbtn,.act,.row.click,.tile.click,.chips button,.tabs button,.nav button,.seg button,.pre button,.rt.ed,.more2,.sw{position:relative;overflow:hidden;transition:transform .12s,filter .12s}
+.btn:active,.kbtn:active,.act:active,.row.click:active,.tile.click:active,.chips button:active,.tabs button:active,.seg button:active,.pre button:active,.rt.ed:active,.more2:active{transform:scale(.95);filter:brightness(1.15)}
+.rip{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.45);transform:scale(0);animation:rip .55s ease-out forwards}
+html.light .rip{background:rgba(99,102,241,.28)}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.join{display:flex;align-items:center;gap:12px;padding:14px;margin-bottom:12px;border-radius:20px;color:#fff;background:linear-gradient(135deg,#059669,#10b981 50%,#06b6d4);box-shadow:0 12px 30px rgba(16,185,129,.35);animation:rise .45s both}
+.join .e{font-size:34px}.join b{display:block;font-size:16px}.join span{font-size:12.5px;opacity:.9}
+.steps{counter-reset:s;padding:4px 0}.steps div{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:13.5px}
+.steps div::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;color:#fff;background:linear-gradient(135deg,#6366f1,#a855f7)}
 </style></head><body>
 <div class="bgfx"><div class="ring"></div><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i><i class="aur a4"></i><div class="grid"></div></div>
 <div id="splash"><div class="orb"><div class="glow"></div><div class="dot"></div><span class="ani" data-e="1f916" data-s="66"></span></div><div class="brand">MULTI-BOT</div><div class="bar"><i></i></div><div class="loadtx"><span id="ltx">Panel yuklanmoqda</span><span class="dots"></span></div></div>
@@ -194,6 +204,14 @@ function ani(code, size) {   // animatsiyali emoji (Noto). Yuklanmasa oddiy emoj
   return sp;
 }
 document.querySelectorAll("[data-e]").forEach(x => x.replaceWith(ani(x.dataset.e, +x.dataset.s)));
+document.addEventListener("pointerdown", (e) => {   // har bir bosish ko'rinsin va sezilsin
+  const el = e.target.closest(".btn,.kbtn,.act,.row.click,.tile.click,.chips button,.tabs button,.nav button,.seg button,.pre button,.rt.ed,.more2,.join");
+  if (!el || el.disabled) return;
+  const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement("span");
+  s.className = "rip"; s.style.cssText = "width:" + d + "px;height:" + d + "px;left:" + (e.clientX - r.left - d / 2) + "px;top:" + (e.clientY - r.top - d / 2) + "px";
+  el.appendChild(s); setTimeout(() => s.remove(), 600);
+  try { tg.HapticFeedback.impactOccurred("light"); } catch (x) {}
+}, {passive: true});
 const haptic = (k) => { try { k === "ok" ? tg.HapticFeedback.notificationOccurred("success") : k === "bad" ? tg.HapticFeedback.notificationOccurred("error") : tg.HapticFeedback.selectionChanged(); } catch (e) {} };
 let tt;
 function toast(msg, kind) { const t = document.getElementById("toast"); t.textContent = msg; t.className = "toast on " + (kind || ""); clearTimeout(tt); tt = setTimeout(() => t.className = "toast " + (kind || ""), 2400); haptic(kind === "bad" ? "bad" : kind === "good" ? "ok" : ""); }
@@ -383,6 +401,8 @@ function heroMe() {
 VIEWS.profile = function () {
   const m = ME.me;
   app.append(heroMe());
+  const jc = joinCard(); if (jc && !ME.owner) app.append(jc);
+  if (!ME.manage.length) app.append(addCard());
   app.append(sec("1f44b", "Ma'lumotlarim"));
   const kv = h("div", {cls: "glass", style: "padding:4px 14px"},
     h("div", {cls: "kv"}, h("span", null, "🆔 ID"), h("b", {on: {click: () => copy(m.id)}}, m.id + " 📋")),
@@ -401,6 +421,16 @@ VIEWS.profile = function () {
     ["💎", "Tariflar", () => panel("me|tariff", null, "Tariflar")], ["⚙️", "Guruhlarim", () => panel("me|mine", null, "Guruhlarim")], ["🤖", "Bot menyusi", () => panel("me|start", null, "Bot menyusi")]]));
   if (ME.member.length) { app.append(sec("1f3c6", "Guruhlardagi o'rnim")); ME.member.slice(0, 3).forEach(g => app.append(memberCard(g))); if (ME.member.length > 3) app.append(h("button", {cls: "btn more", on: {click: () => go("mygroups")}}, "Hammasi (" + ME.member.length + ")")); }
 };
+function joinCard() {
+  if (!ME.our) return null;
+  return h("button", {cls: "join", style: "width:100%;text-align:left", on: {click: () => openUrl(ME.our)}}, h("span", {cls: "e"}, "👥"),
+    h("div", null, h("b", null, (ME.our_title || "Bizning guruh") + " ga qo'shiling"), h("span", null, "Do'stona suhbat, o'yinlar va yangi tanishlar. Bosing, guruhga kirasiz")), h("span", {style: "margin-left:auto;font-size:22px"}, "›"));
+}
+function addCard() {
+  return h("div", {cls: "glass set"}, h("div", {cls: "lb"}, "🚀 Guruhingiz bormi? 1 daqiqada ulang"),
+    h("div", {cls: "steps"}, h("div", null, "«➕ Guruhga qo'shish» ni bosing va guruhingizni tanlang"), h("div", null, "Huquqlar o'zi belgilangan: «Admin qilish» ni bosing"), h("div", null, "Tamom! Guruh shu panelda paydo bo'ladi, hamma sozlama tayyor")),
+    h("div", {cls: "btns"}, h("button", {cls: "btn pri", on: {click: () => openUrl(ME.add)}}, "➕ Guruhga qo'shish"), h("button", {cls: "btn", on: {click: () => openUrl(ME.addch)}}, "📣 Kanalga qo'shish")));
+}
 function sharePhone() {
   if (tg && tg.requestContact) tg.requestContact((ok) => { if (ok) { toast("Rahmat! Raqam tasdiqlandi ✅", "good"); setTimeout(reload, 1200); } else toast("Bekor qilindi"); });
   else tg.openTelegramLink("https://t.me/" + BOT + "?start=profil");
@@ -420,10 +450,10 @@ VIEWS.mygroups = function () {
 };
 VIEWS.manage = function () {
   app.append(sec("2699_fe0f", "Boshqaradigan guruhlarim"));
-  if (!ME.manage.length) app.append(empty("1f916", "Hali guruh ulamagansiz. Botni guruhingizga qo'shing va admin qiling."));
+  if (!ME.manage.length) app.append(empty("1f916", "Hali guruh ulamagansiz"), addCard());
   ME.manage.forEach((r, i) => app.append(roomRow(r, () => go("group", r.cid), i)));
   if (ME.manage.length) app.append(sec("2699_fe0f", "Tezkor"), acts([["📊", "Statistika", () => go("group", ME.manage[0].cid)], ["🛡", "Adminlar", () => { GTAB = "adm"; go("group", ME.manage[0].cid); }], ["🎛", "To'liq panel", () => { GTAB = "full"; go("group", ME.manage[0].cid); }]]));
-  app.append(h("button", {cls: "btn pri", style: "margin-top:10px", on: {click: () => tg.openTelegramLink("https://t.me/" + BOT + "?startgroup=start")}}, "➕ Botni yangi guruhga qo'shish"));
+  if (ME.manage.length) app.append(h("button", {cls: "btn pri", style: "margin-top:10px", on: {click: () => openUrl(ME.add)}}, "➕ Botni yangi guruhga qo'shish"));
 };
 function roomRow(r, click, i) {
   return h("div", {cls: "row glass click", style: "animation:rise .35s both;animation-delay:" + (i || 0) * 30 + "ms", on: {click}},
@@ -525,6 +555,9 @@ GT.main = function (box, g, cid) {
   box.append(sec("1f6a8", "Nazorat"), h("div", {cls: "grid3"},
     [["⚠️", fmt(g.warned), "Ogohlantirilgan", "warn"], ["🔇", fmt(g.muted), "Jim qilingan", "muted"], ["⛔", fmt(g.black), "Qora ro'yxat", "black"]].map(([e, n, l, f], i) =>
       h("button", {cls: "act glass", style: "--tc:" + TC[(i + 3) % TC.length], on: {click: () => { MEMF = f; GTAB = "mem"; render(); }}}, h("span", {cls: "e"}, e), h("b", {style: "font-size:20px"}, n), h("span", null, l)))));
+  box.append(sec("2728", "Guruhimga moslash"), h("div", {cls: "hsub", style: "margin:-4px 4px 10px"}, "Guruhingiz turini tanlang: himoya va funksiyalar bir bosishda shunga moslanadi. Keyin har birini alohida o'zgartirsa bo'ladi."),
+    h("div", {cls: "grid"}, [["chat", "💬", "Do'stlar suhbati"], ["trade", "🛍", "Savdo va e'lon"], ["study", "🎓", "O'quv guruhi"], ["big", "🛡", "Katta ochiq guruh"]].map(([k, e, t], i) =>
+      h("button", {cls: "act glass", style: "--tc:" + TC[(i + 1) % TC.length] + ";min-height:84px", on: {click: () => tg.showConfirm("«" + t + "» turiga moslansinmi? Himoya va funksiyalar o'zgaradi, eskisiga botdagi «Tez sozlash» orqali qaytsa bo'ladi.", ok => ok && api("preset", {cid, kind: k}).then(r => { toast("✅ " + r.note, "good"); setTimeout(render, 600); }).catch(e => toast(e.message, "bad")))}}, h("span", {cls: "e"}, e), h("span", null, t)))));
   box.append(sec("2699_fe0f", "Tezkor bo'limlar"), acts([["🛡", "Himoya", () => panel("p|guard", cid, g.title)], ["⚖️", "Jazolar", () => panel("p|pen", cid, g.title)], ["🚪", "Kirish", () => panel("p|doors", cid, g.title)],
     ["🔥", "Aktivlik", () => panel("p|grow", cid, g.title)], ["🌙", "Tungi rejim", () => panel("p|night", cid, g.title)], ["🤬", "So'zlar", () => panel("p|words|word", cid, g.title)],
     ["📣", "Avto post", () => panel("p|auto", cid, g.title)], ["💬", "Avto javob", () => panel("p|ans", cid, g.title)], ["🎁", "Konkurs", () => panel("p|gw", cid, g.title)],
@@ -761,7 +794,7 @@ async function reload() {
     const t0 = Date.now();
     ME = await api("me");
     if (/^__/.test(BOT) || !BOT) BOT = ME.bot;
-    await new Promise(r => setTimeout(r, Math.max(0, 900 - (Date.now() - t0))));   // yuklanish chiroyli ko'rinib o'tsin
+    await new Promise(r => setTimeout(r, Math.max(0, 450 - (Date.now() - t0))));   // yuklanish chiroyli ko'rinib o'tsin
     const start = Q.get("cid");
     if (start !== null && ME.manage.some(r => String(r.cid) === start)) { VIEW = "group"; CUR = +start; STACK = [[ME.owner ? "rooms" : "manage", null]]; }
     else VIEW = ME.owner ? "home" : "profile";
