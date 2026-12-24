@@ -157,6 +157,11 @@ textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(109,123,255,.25
 .skel{height:64px;border-radius:18px;margin-bottom:8px;background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:200% 100%;animation:sk 1.2s infinite}
 @keyframes sk{to{background-position:-200% 0}}
 .ani{display:inline-grid;place-items:center;vertical-align:middle}
+.adbar{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:0 0 12px;border-radius:14px;background:linear-gradient(90deg,rgba(245,158,11,.18),rgba(236,72,153,.16));border:1px solid rgba(245,158,11,.35);font-size:13px;font-weight:700;cursor:pointer;animation:rise .4s both}
+.adbar .e{font-size:18px}.adbar .t{flex:1;min-width:0;line-height:1.3}.adbar small{display:block;font-size:10.5px;opacity:.6;font-weight:600;letter-spacing:.3px}.adbar .x{border:0;background:none;color:inherit;opacity:.55;font-size:16px;padding:2px 4px}
+.infob{padding:12px 14px;border-radius:15px;background:rgba(99,102,241,.12);color:var(--text);font-size:13px;line-height:1.45;margin-bottom:10px}
+.plan{padding:12px 14px;margin-bottom:8px}.plan .w{font-size:12px;font-weight:800;color:#6366f1}.plan .x{margin-top:4px;font-size:13.5px;white-space:pre-wrap;word-break:break-word}
+input[type=datetime-local]{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(127,127,127,.25);background:var(--card);color:var(--text);font:inherit;margin:8px 0;box-sizing:border-box}
 .warnbox{padding:12px 14px;border-radius:15px;background:rgba(245,158,11,.14);color:var(--warn);font-weight:700;font-size:13.5px;margin-bottom:10px}
 .okbox{padding:12px 14px;border-radius:15px;background:rgba(34,197,94,.13);color:var(--ok);font-weight:700;font-size:13.5px;margin-bottom:10px}
 /* botdagi tugmali panel */
@@ -485,6 +490,12 @@ function render() {
   for (const [v, icon, label] of tabs) nav.appendChild(h("button", {cls: v === rootOf(VIEW) ? "on" : "", on: {click: () => { haptic(); STACK = []; VIEW = v; CUR = null; render(); }}}, h("span", {cls: "i"}, icon), label));
   app.classList.toggle("hastop", STACK.length > 0);
   if (STACK.length) app.append(h("div", {cls: "topbar"}, h("button", {cls: "backb", on: {click: () => { haptic(); back(); }}}, "‹"), h("div", {cls: "tt"}, (CUR && CUR.title) || {group: "Guruh boshqaruvi", panel: "Bo'lim", people: "Odamlar", rooms: "Guruhlar"}[VIEW] || "")));
+  const ad = ME.banner;
+  if (ad && ad.text && !sessionStorage.getItem("adx")) {
+    const bar = h("div", {cls: "adbar", on: {click: () => { haptic(); if (ad.url) (ad.url.startsWith("https://t.me/") ? tg.openTelegramLink(ad.url) : tg.openLink ? tg.openLink(ad.url) : window.open(ad.url)); }}},
+      h("span", {cls: "e"}, ad.emoji || "📢"), h("div", {cls: "t"}, h("small", null, "REKLAMA"), ad.text), h("button", {cls: "x", "aria-label": "Yopish", on: {click: (e) => { e.stopPropagation(); sessionStorage.setItem("adx", "1"); bar.remove(); }}}, "✕"));
+    app.append(bar);
+  }
   const fn = VIEWS[VIEW] || VIEWS.home;
   fn(CUR);
 }
@@ -516,7 +527,7 @@ VIEWS.home = async function () {
     h("button", {cls: "btn", on: {click: () => go("people")}}, "👥 Odamlar"),
     h("button", {cls: "btn", on: {click: () => go("rooms")}}, "💬 Guruhlar"),
     h("button", {cls: "btn", on: {click: phoneModeSheet}}, "📱 Telefon: " + {ask: "so'raladi", need: "majburiy", off: "o'chiq"}[o.phone_mode])));
-  if (o.free) app.append(h("div", {cls: "warnbox", style: "margin-top:12px"}, "🎁 Hozir hamma funksiya hamma guruhga tekin rejimda."));
+  const xb = h("div"); app.append(sec("1f4b0", "Tarif, reklama va yangi funksiyalar"), xb); xfeatsInto(xb);
 };
 function phoneModeSheet() {
   const pick = (v) => api("phone_mode", {v}).then(() => { toast("Saqlandi ✅", "good"); closeSheet(); render(); }).catch(e => toast(e.message, "bad"));
@@ -546,13 +557,13 @@ VIEWS.profile = function () {
   app.append(kv);
   const b = h("div", {cls: "btns"});
   if (!m.phone && ME.phone_mode !== "off") b.append(h("button", {cls: "btn pri", on: {click: sharePhone}}, "📱 Raqamni tasdiqlash"));
-  if (m.phone) b.append(h("button", {cls: "btn", on: {click: () => tg.showConfirm ? tg.showConfirm("Raqamingiz botdan o'chirilsinmi?", (ok) => ok && delPhone()) : delPhone()}}, "🗑 Raqamni o'chirish"));
+
   b.append(h("button", {cls: "btn", on: {click: () => tg.openTelegramLink("https://t.me/" + BOT + "?start=profil")}}, "🤖 Botda ochish"));
   app.append(b);
   if (m.phone || ME.phone_mode !== "off") app.append(h("div", {cls: "hsub", style: "margin:8px 4px"}, "🔒 Raqamingizni faqat bot egasi ko'radi. Guruh a'zolari va guruh egalari ko'rmaydi."));
   app.append(sec("2728", "Botdagi imkoniyatlar"), acts([["🏆", "TOP a'zolar", () => panel("me|top", null, "TOP")], ["🔗", "Taklif havolam", () => panel("me|ref", null, "Taklif")], ["🛒", "Ball do'koni", () => panel("me|shop", null, "Do'kon")],
     ["🎯", "Vazifalar", () => panel("me|quest", null, "Vazifalar")], ["🎂", "Tug'ilgan kun", () => panel("me|bday", null, "Tug'ilgan kun")], ["📖", "Qo'llanma", () => panel("me|guide", null, "Qo'llanma")],
-    ["💎", "Tariflar", () => panel("me|tariff", null, "Tariflar")], ["⚙️", "Guruhlarim", () => panel("me|mine", null, "Guruhlarim")], ["🤖", "Bot menyusi", () => panel("me|start", null, "Bot menyusi")]]));
+    ["💎", "Tariflar", () => panel("me|tariff", null, "Tariflar")], ["⚙️", "Guruhlarim", () => panel("me|mine", null, "Guruhlarim")], ["🤖", "Bot menyusi", () => panel("me|start", null, "Bot menyusi")]].concat(ME.adask ? [["📣", "Reklama berish", () => tg.openTelegramLink(ME.adask)]] : [])));
   if (ME.member.length) { app.append(sec("1f3c6", "Guruhlardagi o'rnim")); ME.member.slice(0, 3).forEach(g => app.append(memberCard(g))); if (ME.member.length > 3) app.append(h("button", {cls: "btn more", on: {click: () => go("mygroups")}}, "Hammasi (" + ME.member.length + ")")); }
 };
 function joinCard() {
@@ -569,7 +580,7 @@ function sharePhone() {
   if (tg && tg.requestContact) tg.requestContact((ok) => { if (ok) { toast("Rahmat! Raqam tasdiqlandi ✅", "good"); setTimeout(reload, 1200); } else toast("Bekor qilindi"); });
   else tg.openTelegramLink("https://t.me/" + BOT + "?start=profil");
 }
-function delPhone() { api("me_set", {what: "phone_del"}).then(() => { toast("O'chirildi", "good"); reload(); }).catch(e => toast(e.message, "bad")); }
+
 function memberCard(g) {
   const sw = h("button", {cls: "sw" + (g.tags ? " on" : "")});
   sw.onclick = () => api("me_set", {what: "tags", cid: g.cid}).then(r => { g.tags = r.tags; sw.className = "sw" + (r.tags ? " on" : ""); toast(r.tags ? "Belgilashsa aytaman 🔔" : "Endi bezovta qilmayman 🔕", "good"); }).catch(e => toast(e.message, "bad"));
@@ -668,6 +679,7 @@ VIEWS.group = async function (cid) {
       g.main ? h("span", {cls: "chip gold"}, "⭐ Asosiy guruh") : null, g.vip ? h("span", {cls: "chip gold"}, "💎 VIP") : null, g.paused ? h("span", {cls: "chip red"}, "⏸ To'xtatilgan") : null, !g.strong ? h("span", {cls: "chip"}, "🌿 Oddiy panel") : h("span", {cls: "chip"}, "🧰 Kuchli panel"),
       g.boss ? h("div", {cls: "hsub", style: "margin-top:6px"}, "👑 Egasi: ", h("a", {href: "#", style: "color:#fff;font-weight:800", on: {click: (e) => { e.preventDefault(); ME.owner ? openPerson(g.boss) : openAccount(g.boss); }}}, g.boss.name)) : null));
   const tabs = [["main", "📊 Umumiy"], ["all", "🧩 Bo'limlar"], ["set", "⚙️ Sozlamalar"], ["mem", "👥 A'zolar"], ["adm", "🛡 Adminlar"], ["log", "🧾 Jurnal"]];
+  if (g.kind !== "channel" && g.xplan) tabs.splice(5, 0, ["plan", "📅 Postlar"]);
   if (g.vipfeats) tabs.push(["vip", "💎 VIP"]);
   if (ME.owner && !g.main) tabs.push(["own", "👑 Ega amallari"]);
   if (g.kind === "channel") tabs.splice(2, 1);
@@ -689,6 +701,7 @@ GT.main = function (box, g, cid) {
   box.append(sec("1f6a8", "Nazorat"), h("div", {cls: "grid3"},
     [["⚠️", fmt(g.warned), "Ogohlantirilgan", "warn"], ["🔇", fmt(g.muted), "Jim qilingan", "muted"], ["⛔", fmt(g.black), "Qora ro'yxat", "black"]].map(([e, n, l, f], i) =>
       h("button", {cls: "act glass", style: "--tc:" + TC[(i + 3) % TC.length], on: {click: () => { MEMF = f; GTAB = "mem"; render(); }}}, h("span", {cls: "e"}, e), h("b", {style: "font-size:20px"}, n), h("span", null, l)))));
+  if (g.promo) box.append(h("div", {cls: "infob"}, "📣 Guruhingiz oddiy (tekin) tarifda. Shu tarif sharti: bot 2 kunda ko'pi bilan bir marta, kechqurun «Reklama» belgisi bilan hamkor guruhimizga taklif chiqaradi. VIP olsangiz, bu chiqmaydi."));
   box.append(sec("2728", "Guruhimga moslash"), h("div", {cls: "hsub", style: "margin:-4px 4px 10px"}, "Guruhingiz turini tanlang: himoya va funksiyalar bir bosishda shunga moslanadi. Keyin har birini alohida o'zgartirsa bo'ladi."),
     h("div", {cls: "grid"}, [["chat", "💬", "Do'stlar suhbati"], ["trade", "🛍", "Savdo va e'lon"], ["study", "🎓", "O'quv guruhi"], ["big", "🛡", "Katta ochiq guruh"]].map(([k, e, t], i) =>
       h("button", {cls: "act glass", style: "--tc:" + TC[(i + 1) % TC.length] + ";min-height:84px", on: {click: () => tg.showConfirm("«" + t + "» turiga moslansinmi? Himoya va funksiyalar o'zgaradi, eskisiga botdagi «Tez sozlash» orqali qaytsa bo'ladi.", ok => ok && api("preset", {cid, kind: k}).then(r => { toast("✅ " + r.note, "good"); setTimeout(render, 600); }).catch(e => toast(e.message, "bad")))}}, h("span", {cls: "e"}, e), h("span", null, t)))));
@@ -729,6 +742,9 @@ GT.set = function (box, g, cid) {
   inp.oninput = draw;
   box.append(h("div", {cls: "search"}, inp));
   if (!g.strong) box.append(h("div", {cls: "warnbox"}, "🌿 Oddiy panel: jazolar va murakkab sozlamalarni bot egasi ochib beradi."));
+  const others = ME.manage.filter(r => !r.main && r.cid !== g.realcid && r.kind !== "channel" && g.kind !== "channel");
+  if (g.xcopy && others.length) box.append(h("button", {cls: "row glass click", style: "margin-bottom:10px;width:100%;text-align:left", on: {click: () => copySheet(cid, others)}},
+    h("span", {cls: "ic"}, "📋"), h("div", {cls: "t"}, h("b", null, "Boshqa guruhdan nusxa olish"), h("span", null, "Himoya, jazo, matn va so'zlar bir bosishda shu guruhga o'tadi")), h("span", {cls: "go"}, "›")));
   box.append(list); draw();
   box.append(sec("1f4ac", "Bot yozadigan matnlar"));
   const tb = h("div"); box.append(tb); GT.txt(tb, g, cid);
@@ -744,6 +760,7 @@ function setItem(it, cid) {
     const sw = h("button", {cls: "sw" + (it.v ? " on" : ""), "aria-label": it.l});
     sw.onclick = () => { if (it.lock) return toast("🔒 Bu VIP funksiya. Bot egasidan so'rang", "bad"); const nv = it.v ? 0 : 1; sw.className = "sw" + (nv ? " on" : ""); haptic(); save(cid, "b", it, nv, ok => { if (!ok) sw.className = "sw" + (it.v ? " on" : ""); }); };
     card.append(h("div", {cls: "hd"}, h("div", {cls: "lb"}, it.l, it.lock ? h("span", {cls: "badge"}, "🔒 VIP") : null), sw));
+    if (it.h) card.append(h("div", {cls: "hn"}, it.h));
   } else if (it.y === "f") {
     card.append(h("div", {cls: "lb"}, it.l), h("div", {cls: "hn"}, it.h));
     const seg = h("div", {cls: "seg"});
@@ -763,6 +780,58 @@ function setItem(it, cid) {
     paint();
   }
   return card;
+}
+function copySheet(cid, others) {
+  const pick = (r) => tg.showConfirm("«" + r.title + "» guruhining sozlamalari shu guruhga ko'chirilsinmi? Shu guruhdagi o'xshash sozlamalar almashadi.", ok => ok &&
+    api("copy", {cid, src: r.cid}).then(x => { toast("✅ " + x.n + " ta sozlama va " + x.words + " ta so'z ko'chirildi", "good"); closeSheet(); setTimeout(render, 500); }).catch(e => toast(e.message, "bad")));
+  openSheet(h("div", {cls: "hname center"}, "📋 Qaysi guruhdan olamiz?"), h("div", {cls: "hsub center", style: "margin:6px 0 12px"}, "Tanlangan guruhning sozlamalari shu guruhga ko'chadi."),
+    ...others.slice(0, 30).map(r => h("button", {cls: "row glass click", style: "width:100%;text-align:left", on: {click: () => { haptic(); pick(r); }}}, h("span", {cls: "ic"}, "👥"), h("div", {cls: "t"}, h("b", null, r.title), h("span", null, fmt(r.members || 0) + " a'zo")), h("span", {cls: "go"}, "›"))));
+}
+GT.plan = function (box, g, cid) {
+  const list = h("div", null, ...skel(3));
+  const ta = h("textarea", {maxlength: 3500, placeholder: "Post matni. Masalan: Bugun soat 20:00 da viktorina bo'ladi! 🧠"});
+  const d = new Date(Date.now() + 3600e3), pad = (n) => String(n).padStart(2, "0");
+  const at = h("input", {type: "datetime-local", value: d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + "T" + pad(d.getHours()) + ":00"});
+  const pin = h("button", {cls: "sw"}); let pinOn = false; pin.onclick = () => { pinOn = !pinOn; pin.className = "sw" + (pinOn ? " on" : ""); haptic(); };
+  at.oninput = () => at.dataset.t = "1";
+  const draw = (r) => {
+    if (r.def && !at.dataset.t) at.value = r.def;              // vaqt Toshkent bo'yicha: telefon soati boshqa bo'lsa ham to'g'ri
+    list.innerHTML = "";
+    if (!r.on) list.append(h("div", {cls: "warnbox"}, "⏸ Rejalashtirilgan postlar shu guruhda o'chiq. Sozlamalar → Boshqa → «📅 Rejalashtirilgan postlar»."));
+    if (!r.items.length) list.append(empty("1f4c5", "Hali post rejalashtirilmagan"));
+    r.items.forEach((p, i) => list.append(h("div", {cls: "plan glass", style: "animation:rise .3s both;animation-delay:" + i * 30 + "ms"},
+      h("div", {cls: "hd"}, h("div", {cls: "w"}, (p.st === "new" ? "⏰ " : p.st === "done" ? "✅ " : "⚠️ ") + (p.when || when2(p.ts)) + (p.pin ? " · 📌 qadaladi" : "") + (p.st === "done" ? " · chiqdi" : p.st === "new" ? "" : " · chiqmadi")),
+        p.st === "new" ? h("button", {cls: "chipb", on: {click: () => tg.showConfirm("Bu post o'chirilsinmi?", ok => ok && api("plans", {cid, op: "del", id: p.id}).then(draw).catch(e => toast(e.message, "bad")))}}, "🗑 O'chirish") : null),
+      h("div", {cls: "x"}, p.text.replace(/<[^>]+>/g, "")))));
+  };
+  box.append(h("div", {cls: "infob"}, "📅 Kun va soatni tanlang: bot postni o'zi guruhga chiqaradi. Bir martalik e'lon, tabrik yoki eslatma uchun. Har kuni takrorlanadigani uchun «Avto post» bo'limi bor."),
+    h("div", {cls: "set glass"}, h("div", {cls: "lb"}, "✍️ Yangi post"), ta, at, h("div", {cls: "hd"}, h("div", {cls: "lb"}, "📌 Chiqqanda qadab qo'yish"), pin),
+      h("button", {cls: "btn pri", style: "margin-top:10px", on: {click: () => { haptic(); api("plans", {cid, op: "add", text: ta.value, at: at.value, pin: pinOn}).then(r => { ta.value = ""; toast("✅ Post rejalashtirildi", "good"); draw(r); }).catch(e => toast(e.message, "bad")); }}}, "📅 Rejalashtirish")),
+    sec("1f4cb", "Navbatdagi postlar"), list);
+  api("plans", {cid}).then(draw).catch(e => { list.innerHTML = ""; list.append(empty("26a0_fe0f", e.message)); });
+};
+function when2(ts) { const d = new Date(ts * 1000), p = (n) => String(n).padStart(2, "0"); return p(d.getDate()) + "." + p(d.getMonth() + 1) + " · " + p(d.getHours()) + ":" + p(d.getMinutes()); }
+async function xfeatsInto(box) {
+  box.append(...skel(3));
+  let r; try { r = await api("xfeats", {}); } catch (e) { box.innerHTML = ""; box.append(empty("26a0_fe0f", e.message)); return; }
+  const draw = (r) => {
+    box.innerHTML = "";
+    const row = (label, on, k, hint) => { const sw = h("button", {cls: "sw" + (on ? " on" : "")}); sw.onclick = () => { haptic(); sw.className = "sw" + (on ? "" : " on"); api("xfeats", {k}).then(x => { toast("✅ Saqlandi", "good"); draw(x); }).catch(e => { toast(e.message, "bad"); sw.className = "sw" + (on ? " on" : ""); }); };
+      return h("div", {cls: "set glass"}, h("div", {cls: "hd"}, h("div", {cls: "lb"}, label), sw), hint ? h("div", {cls: "hn"}, hint) : null); };
+    box.append(row("🎁 Hamma funksiya tekin", r.free, "free", r.free ? "Hozir VIP funksiyalar ham hammaga ochiq. O'chirsangiz: oddiy tarif + VIP ishlaydi." : "Oddiy tarif + VIP ishlayapti: VIP funksiyalar faqat VIP guruhlarda."),
+      row("📣 Hamkor guruhga taklif (oddiy tarifda)", r.promo, "promo", "VIP bo'lmagan guruhlarda 2 kunda ko'pi bilan bir marta «Reklama» belgili taklif. Guruh egasi buni panelida ko'radi."));
+    r.feats.forEach(f => box.append(row(f.l, f.on, f.k, "O'chirsangiz, hamma guruhda to'xtaydi.")));
+    const ad = r.ad;
+    box.append(h("button", {cls: "row glass click", style: "width:100%;text-align:left", on: {click: () => bannerSheet(ad)}}, h("span", {cls: "ic"}, ad.emoji || "📢"), h("div", {cls: "t"}, h("b", null, "Web panel tepasidagi reklama"), h("span", null, ad.on ? "✅ " + ad.text : "O'chiq · bosib sozlang")), h("span", {cls: "go"}, "›")));
+  };
+  draw(r);
+}
+function bannerSheet(ad) {
+  const t = h("input", {placeholder: "Reklama matni (120 belgigacha)", maxlength: 120, value: ad.text || ""}), u = h("input", {placeholder: "Havola: https://t.me/... yoki https://...", value: ad.url || ""}), e = h("input", {placeholder: "Emoji", maxlength: 4, value: ad.emoji || "📢"});
+  const saveAd = (on) => api("xfeats", {k: "ad", on, text: t.value, url: u.value, emoji: e.value}).then(() => { toast(on ? "✅ Reklama yoqildi" : "Reklama o'chirildi", "good"); closeSheet(); ME.banner = on && t.value ? {text: t.value, url: u.value, emoji: e.value} : null; sessionStorage.removeItem("adx"); render(); }).catch(x => toast(x.message, "bad"));
+  openSheet(h("div", {cls: "hname center"}, "📢 Web panel reklamasi"), h("div", {cls: "hsub center", style: "margin:6px 0 12px"}, "Panelni ochgan hamma odam tepada kichik qatorni ko'radi. Bosilsa havola ochiladi."),
+    h("div", {cls: "search"}, t), h("div", {cls: "search"}, u), h("div", {cls: "search"}, e),
+    h("div", {cls: "btns"}, h("button", {cls: "btn", on: {click: () => saveAd(false)}}, "⏸ O'chirish"), h("button", {cls: "btn pri", on: {click: () => saveAd(true)}}, "✅ Saqlash va yoqish")));
 }
 GT.txt = function (box, g, cid) {
   box.append(h("div", {cls: "hsub", style: "margin:0 4px 10px"}, "Bot guruhda yozadigan matnlar. {nik}, {guruh} kabi qavsdagilar o'zi almashadi."));
