@@ -1,140 +1,776 @@
 <!DOCTYPE html>
 <html lang="uz"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Multi-Bot · Panel</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:var(--tg-theme-bg-color,#0f172a);--card:var(--tg-theme-secondary-bg-color,#1e293b);--tx:var(--tg-theme-text-color,#f1f5f9);--hint:var(--tg-theme-hint-color,#94a3b8);--acc:var(--tg-theme-button-color,#3b82f6);--acctx:var(--tg-theme-button-text-color,#fff);--ok:#22c55e;--no:#ef4444}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font:15px/1.4 -apple-system,system-ui,Roboto,"Segoe UI",sans-serif;background:var(--bg);color:var(--tx);padding:16px 14px 96px}
-h1{font-size:21px;margin:2px 0}.sub{color:var(--hint);font-size:13.5px;margin-bottom:14px}
-.tabs{display:flex;gap:8px;overflow-x:auto;margin:0 -14px 14px;padding:0 14px 2px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
-.tab{flex:none;padding:9px 14px;border-radius:999px;background:var(--card);color:var(--tx);border:0;font-size:14px;font-weight:600}
-.tab.on{background:var(--acc);color:var(--acctx)}
-.card{background:var(--card);border-radius:16px;padding:13px 14px;margin-bottom:10px;transition:box-shadow .2s}
-.card.ch{box-shadow:0 0 0 2px var(--acc)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.lbl{font-weight:600}.hint{color:var(--hint);font-size:12.5px;margin-top:4px}
-.sw{position:relative;width:52px;height:31px;flex:none;border-radius:16px;background:var(--no);border:0;transition:background .2s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;transition:left .2s}
-.sw.on{background:var(--ok)}.sw.on::after{left:24px}
+:root{--bg:#070b1a;--bg2:#0d1330;--card:rgba(20,27,58,.55);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.1);--tx:#f4f6ff;--hint:#9aa6c8;--acc:#6d7bff;--acc2:#c86bff;--acc3:#22d3ee;--ok:#22c55e;--no:#f43f5e;--warn:#f59e0b;--r:20px;--shadow:0 14px 40px rgba(0,0,0,.35);--glow:0 0 0 1px rgba(255,255,255,.06),0 10px 30px rgba(80,70,255,.18)}
+html.light{--bg:#eef0ff;--bg2:#f8f4ff;--card:rgba(255,255,255,.72);--card2:rgba(255,255,255,.95);--line:rgba(30,27,75,.09);--tx:#14163a;--hint:#5f6690;--shadow:0 10px 28px rgba(40,40,120,.10);--glow:0 0 0 1px rgba(30,27,75,.05),0 8px 24px rgba(90,80,220,.12)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
+html{background:var(--bg)}
+body{background:transparent;color:var(--tx);font:15px/1.45 -apple-system,system-ui,Roboto,"Segoe UI",sans-serif;min-height:100vh;padding:14px 14px calc(100px + env(safe-area-inset-bottom));overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+a{color:var(--acc3);text-decoration:none}
+/* ---- jonli fon */
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(120% 80% at 50% -10%,var(--bg2),var(--bg) 60%)}
+.bgfx .aur{position:absolute;width:75vmax;height:75vmax;border-radius:50%;filter:blur(60px);opacity:.55;mix-blend-mode:screen;animation:drift 26s ease-in-out infinite alternate}
+.bgfx .a1{background:radial-gradient(circle,#5b5bff,transparent 65%);left:-30vmax;top:-25vmax}
+.bgfx .a2{background:radial-gradient(circle,#d946ef,transparent 65%);right:-35vmax;top:5vh;animation-duration:31s;animation-delay:-7s}
+.bgfx .a3{background:radial-gradient(circle,#06b6d4,transparent 65%);left:-15vmax;bottom:-40vmax;animation-duration:36s;animation-delay:-14s}
+.bgfx .a4{background:radial-gradient(circle,#f97316,transparent 60%);right:-25vmax;bottom:-35vmax;opacity:.28;animation-duration:40s;animation-delay:-20s}
+html.light .bgfx .aur{mix-blend-mode:multiply;opacity:.22}
+.bgfx .ring{position:absolute;left:50%;top:38%;width:140vmax;height:140vmax;margin:-70vmax 0 0 -70vmax;background:conic-gradient(from 0deg,transparent,rgba(109,123,255,.10),transparent 30%,rgba(200,107,255,.10),transparent 60%,rgba(34,211,238,.08),transparent);animation:spin 60s linear infinite;border-radius:50%}
+.bgfx .grid{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.2px);background-size:22px 22px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 75%);mask-image:linear-gradient(180deg,#000,transparent 75%)}
+html.light .bgfx .grid{background-image:radial-gradient(rgba(60,50,160,.10) 1px,transparent 1.2px)}
+.bgfx b{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px rgba(160,170,255,.8);opacity:0;animation:spark 10s linear infinite}
+html.light .bgfx b{background:#7c6bff;box-shadow:0 0 6px 1px rgba(124,107,255,.5)}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(9vmax,7vmax) scale(1.15)}100%{transform:translate(-5vmax,12vmax) scale(.92)}}
+@keyframes spark{0%{transform:translateY(105vh) scale(.6);opacity:0}10%{opacity:.9}85%{opacity:.5}100%{transform:translateY(-8vh) scale(1.1);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ---- yuklanish */
+#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(90% 60% at 50% 40%,#1a1f52,#070b1a 70%);transition:opacity .5s,visibility .5s}
+html.light #splash{background:radial-gradient(90% 60% at 50% 40%,#fff,#e9ebff 70%)}
+#splash.out{opacity:0;visibility:hidden}
+.orb{position:relative;width:150px;height:150px;display:grid;place-items:center}
+.orb::before,.orb::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid transparent;border-top-color:var(--acc);border-right-color:var(--acc2);animation:spin 1.1s linear infinite;filter:drop-shadow(0 0 10px rgba(109,123,255,.7))}
+.orb::after{inset:16px;border-top-color:var(--acc3);border-right-color:transparent;border-left-color:var(--acc3);animation-duration:1.7s;animation-direction:reverse}
+.orb .glow{position:absolute;inset:30px;border-radius:50%;background:radial-gradient(circle,rgba(140,120,255,.65),transparent 70%);animation:pulse 1.6s ease-in-out infinite}
+.orb .dot{position:absolute;inset:-8px;animation:spin 3s linear infinite}.orb .dot::before{content:"";position:absolute;left:50%;top:0;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;box-shadow:0 0 14px 4px #a78bfa}
+@keyframes pulse{50%{transform:scale(1.2);opacity:.6}}
+.brand{font-size:26px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#818cf8,#e879f9,#22d3ee,#818cf8);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 3s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.loadtx{color:var(--hint);font-size:13.5px}.dots::after{content:"";animation:dots 1.4s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.bar{width:180px;height:4px;border-radius:4px;background:var(--card2);overflow:hidden}.bar i{display:block;height:100%;width:40%;border-radius:4px;background:linear-gradient(90deg,var(--acc),var(--acc2),var(--acc3));animation:load 1.2s ease-in-out infinite}
+@keyframes load{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+/* ---- umumiy */
+.glass{background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.03) 40%,rgba(160,140,255,.18)) border-box;border:1px solid transparent;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border-radius:var(--r);box-shadow:var(--shadow)}
+html.light .glass{background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(145deg,rgba(255,255,255,.9),rgba(120,110,230,.15)) border-box}
+.hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:18px;margin-bottom:14px;border-radius:24px;color:#fff;background:linear-gradient(135deg,#4f46e5,#9333ea 55%,#db2777);box-shadow:0 16px 40px rgba(110,60,230,.35);animation:rise .45s both}
+.hero.g2{background:linear-gradient(135deg,#0891b2,#4f46e5 60%,#7c3aed)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.35),transparent 40%),radial-gradient(circle at 10% 110%,rgba(255,255,255,.18),transparent 45%)}
+.hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;border:24px solid rgba(255,255,255,.08)}
+.hero>*{position:relative;z-index:1}.hero .hsub{color:rgba(255,255,255,.82)}
+.ava{width:60px;height:60px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));overflow:hidden;box-shadow:0 0 0 3px rgba(255,255,255,.22),0 6px 16px rgba(0,0,0,.25)}
+.ava img{width:100%;height:100%;object-fit:cover}.ava.sm{width:44px;height:44px;font-size:16px}.ava.xl{width:96px;height:96px;font-size:36px;margin:0 auto}
+.hname{font-size:20px;font-weight:800;line-height:1.2;word-break:break-word}.hsub{color:var(--hint);font-size:13px;margin-top:2px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--card2);margin-top:6px;margin-right:4px}
+.hero .chip{background:rgba(255,255,255,.2)}
+.chip.gold{background:linear-gradient(90deg,#f7b733,#fc4a1a);color:#fff}.chip.blue{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff}
+.chip.green{background:rgba(34,197,94,.18);color:var(--ok)}.chip.red{background:rgba(244,63,94,.16);color:var(--no)}
+.sec{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--hint);margin:20px 4px 10px;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{padding:14px;position:relative;overflow:hidden;animation:rise .45s both;border-radius:20px}
+.tile::before{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--tc,rgba(109,123,255,.35));filter:blur(22px);opacity:.75}
+.tile .n{font-size:27px;font-weight:900;margin-top:4px;position:relative}.tile .l{color:var(--hint);font-size:12.5px;font-weight:700;padding-right:34px;position:relative}
+.tile .ic{position:absolute;right:10px;top:10px;width:32px;height:32px;font-size:26px}
+.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 6px;text-align:center;font-size:12.5px;font-weight:700;border-radius:20px;animation:rise .4s both;position:relative;overflow:hidden;min-height:92px}
+.act::before{content:"";position:absolute;inset:auto -20% -60% -20%;height:80%;background:var(--tc,rgba(109,123,255,.3));filter:blur(26px);opacity:.6}
+.act>*{position:relative}.act .e{font-size:28px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.25))}
+.tile.click:active,.row.click:active,.btn:active,.act:active,.kbtn:active{transform:scale(.96)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:9px;transition:transform .12s}
+.row .t{flex:1;min-width:0}.row .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{display:block;color:var(--hint);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .go{color:var(--hint);font-size:22px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 14px;border-radius:15px;font-weight:800;background:var(--card2);transition:transform .12s;width:100%;text-align:center}
+.btn.pri{background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;box-shadow:0 8px 20px rgba(120,80,240,.35)}
+.btn.ok{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff}.btn.no{background:linear-gradient(135deg,#e11d48,#f43f5e);color:#fff}.btn.warn{background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff}
+.btn[disabled]{opacity:.5}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search input{flex:1;height:46px;border-radius:15px;border:1px solid var(--line);background:var(--card);backdrop-filter:blur(10px);padding:0 14px;outline:none}
+.search input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(109,123,255,.25)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 10px;padding:0 14px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:8px 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700}
+.chips button.on{background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;border-color:transparent}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;margin:0 -14px 12px;padding:8px 14px;scrollbar-width:none;background:linear-gradient(var(--bg) 60%,transparent)}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;padding:9px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:800;font-size:13.5px;backdrop-filter:blur(10px)}
+.tabs button.on{background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(120,80,240,.4)}
+.set{padding:13px 14px;margin-bottom:8px;animation:rise .35s both}
+.set .hd{display:flex;align-items:center;gap:12px;justify-content:space-between}.set .lb{font-weight:800}.set .hn{color:var(--hint);font-size:12.5px;margin-top:3px}
+.sw{position:relative;width:52px;height:31px;flex:none;border-radius:16px;background:rgba(244,63,94,.85);transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:25px;height:25px;border-radius:50%;background:#fff;transition:left .22s cubic-bezier(.3,1.5,.6,1);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.sw.on{background:linear-gradient(135deg,#16a34a,#22c55e)}.sw.on::after{left:24px}.sw[disabled]{opacity:.45}
+.lock{opacity:.6}
+.badge{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(245,158,11,.18);color:var(--warn);margin-left:6px;white-space:nowrap;font-weight:700}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
-.seg button{padding:10px 6px;border-radius:11px;border:0;background:rgba(127,127,127,.16);color:var(--tx);font-size:13.5px;font-weight:600;white-space:nowrap}
-.chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.chips button{padding:6px 10px;border-radius:999px;border:0;background:rgba(127,127,127,.14);color:var(--tx);font-size:12.5px}
-.chips button.on{background:var(--acc);color:var(--acctx)}
-.bar{position:fixed;left:14px;right:14px;bottom:14px;display:none;gap:8px}
-.bar button{height:52px;border:0;border-radius:15px;font-size:16px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25)}
-.seg button.on{background:var(--ok);color:#fff}.seg button.on.off{background:var(--no)}
+.seg button{padding:10px 6px;border-radius:12px;background:var(--card2);font-size:13px;font-weight:700;white-space:nowrap}
+.seg button.on{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff}.seg button.on.off{background:linear-gradient(135deg,#e11d48,#f43f5e)}
 .num{display:flex;align-items:center;gap:8px;margin-top:10px}
-.num button{width:42px;height:40px;border-radius:11px;border:0;background:rgba(127,127,127,.16);color:var(--tx);font-size:21px}
-.num input{flex:1;min-width:0;height:40px;border-radius:11px;border:1px solid rgba(127,127,127,.3);background:transparent;color:var(--tx);text-align:center;font-size:17px}
-.lock{opacity:.6}.badge{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(234,179,8,.18);color:#eab308;margin-left:6px;white-space:nowrap}
-.warn{background:rgba(239,68,68,.12);color:#ef4444;font-weight:600;border-radius:14px;padding:11px 13px;margin-bottom:14px;font-size:14px}
-#save{flex:1;background:var(--ok);color:#fff}#undo{width:64px;background:var(--bg);color:var(--tx);border:1px solid rgba(127,127,127,.35)}
+.num button{width:46px;height:42px;border-radius:12px;background:var(--card2);font-size:22px;font-weight:700}
+.num input{flex:1;min-width:0;height:42px;border-radius:12px;border:1px solid var(--line);background:transparent;text-align:center;font-size:17px;font-weight:800;outline:none}
+input[type=range]{width:100%;margin-top:10px;accent-color:#8b5cf6}
+.pre{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pre button{padding:6px 11px;border-radius:999px;background:var(--card2);font-size:12.5px;font-weight:600}.pre button.on{background:linear-gradient(135deg,#6366f1,#a855f7);color:#fff}
+.acc{margin-bottom:10px;overflow:hidden}
+.acc>.ah{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:15px;font-weight:800;font-size:16px}
+.acc>.ah span{color:var(--hint);font-size:12.5px;font-weight:600}
+.acc>.ab{padding:0 10px 10px}.acc>.ab .set{background:var(--card2);border:1px solid var(--line);border-radius:15px}
+.more2{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:14px;margin-top:4px;font-weight:800;font-size:13.5px;color:#fff;background:linear-gradient(135deg,rgba(99,102,241,.85),rgba(168,85,247,.85))}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;padding:10px 4px 0}
+.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;font-size:11px;color:var(--hint)}
+.bars i{display:block;width:100%;border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,#818cf8,#a855f7);min-height:4px;transform-origin:bottom;animation:grow .7s cubic-bezier(.2,1.2,.4,1) both;box-shadow:0 6px 14px rgba(130,90,250,.35)}
+.bars div.top i{background:linear-gradient(180deg,#34d399,#059669);box-shadow:0 6px 14px rgba(16,185,129,.4)}
+.bars em{font-style:normal;font-weight:800;color:var(--tx);font-size:11px}@keyframes grow{from{transform:scaleY(0)}}
+.log{padding:10px 14px;border-left:3px solid var(--acc2);margin:0 0 8px 6px;background:var(--card);border-radius:0 14px 14px 0;font-size:13.5px;animation:rise .35s both;backdrop-filter:blur(10px)}
+.log time{display:block;color:var(--hint);font-size:11.5px;margin-bottom:2px}
+.nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;display:flex;justify-content:space-around;padding:6px;border-radius:24px}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:18px;font-size:11px;font-weight:800;color:var(--hint);transition:all .25s}
+.nav button .i{font-size:22px;line-height:1;transition:transform .25s}
+.nav button.on{color:#fff;background:linear-gradient(135deg,#6366f1,#a855f7);box-shadow:0 6px 18px rgba(120,80,240,.45)}
+.nav button.on .i{transform:translateY(-2px) scale(1.12)}
+.sheetbg{position:fixed;inset:0;z-index:30;background:rgba(5,8,25,.55);opacity:0;transition:opacity .25s;backdrop-filter:blur(4px)}.sheetbg.on{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:31;max-height:90vh;overflow-y:auto;background:linear-gradient(180deg,var(--bg2),var(--bg));border-radius:28px 28px 0 0;padding:10px 16px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .34s cubic-bezier(.2,1,.3,1);box-shadow:0 -10px 40px rgba(0,0,0,.4);border-top:1px solid var(--line)}
+.sheet.on{transform:none}.grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+.center{text-align:center}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.kv:last-child{border:0}.kv span{color:var(--hint)}.kv b{text-align:right;word-break:break-all}
+textarea{width:100%;min-height:150px;border-radius:15px;border:1px solid var(--line);background:var(--card);padding:12px;outline:none;resize:vertical}
+textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(109,123,255,.25)}
+.toast{position:fixed;left:50%;top:14px;z-index:60;transform:translate(-50%,-150%);padding:11px 16px;border-radius:15px;font-weight:800;font-size:14px;max-width:92vw;transition:transform .3s cubic-bezier(.2,1.4,.4,1);background:var(--card2);box-shadow:var(--shadow);border:1px solid var(--line);backdrop-filter:blur(14px)}
+.toast.on{transform:translate(-50%,0)}.toast.bad{background:#e11d48;color:#fff}.toast.good{background:#16a34a;color:#fff}
+.empty{text-align:center;color:var(--hint);padding:30px 10px}.empty .ani{margin:0 auto 8px;display:grid}
+.more{margin:6px 0 10px}
+.skel{height:64px;border-radius:18px;margin-bottom:8px;background:linear-gradient(90deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.ani{display:inline-grid;place-items:center;vertical-align:middle}
+.warnbox{padding:12px 14px;border-radius:15px;background:rgba(245,158,11,.14);color:var(--warn);font-weight:700;font-size:13.5px;margin-bottom:10px}
+.okbox{padding:12px 14px;border-radius:15px;background:rgba(34,197,94,.13);color:var(--ok);font-weight:700;font-size:13.5px;margin-bottom:10px}
+/* botdagi tugmali panel */
+.tgtext{padding:16px;font-size:14.5px;line-height:1.55;white-space:normal;word-break:break-word;margin-bottom:12px;animation:rise .35s both}
+.tgtext blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid var(--acc2);background:var(--card2);border-radius:0 12px 12px 0}
+.tgtext code{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--card2);padding:1px 6px;border-radius:6px}
+.tgtext pre{background:var(--card2);padding:10px;border-radius:12px;overflow-x:auto;font-size:12.5px}
+.tgtext .spoiler{background:var(--hint);color:transparent;border-radius:4px}
+.kb{display:flex;flex-direction:column;gap:8px;animation:rise .4s both}.kbr{display:grid;gap:8px}
+.kbtn{min-height:46px;padding:10px 10px;border-radius:15px;font-weight:700;font-size:13.5px;line-height:1.25;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(10px);transition:transform .12s;word-break:break-word}
+.kbtn.success{background:linear-gradient(135deg,rgba(22,163,74,.92),rgba(34,197,94,.92));color:#fff;border-color:transparent}
+.kbtn.danger{background:linear-gradient(135deg,rgba(225,29,72,.9),rgba(244,63,94,.9));color:#fff;border-color:transparent}
+.kbtn.primary{background:linear-gradient(135deg,rgba(99,102,241,.9),rgba(168,85,247,.9));color:#fff;border-color:transparent}
+.kbtn.botonly{opacity:.55}.kbtn.url::after{content:" ↗";opacity:.7}
+.inbox{padding:14px;margin-top:12px}.crumb{display:flex;align-items:center;gap:8px;color:var(--hint);font-size:12.5px;font-weight:700;margin:2px 4px 10px}
+.rights{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rt{display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;background:var(--card2);border:1px solid var(--line)}
+.rt.on{background:rgba(34,197,94,.16);color:var(--ok);border-color:rgba(34,197,94,.35)}.rt.no{color:var(--hint)}
+.rt.ed{cursor:pointer}
 </style></head><body>
-<h1 id="ttl">⚙️ Guruh sozlamalari</h1><div class="sub" id="sub"></div>
-<div id="msg"></div><div class="tabs" id="tabs"></div><div id="list"></div><div class="bar" id="bar"><button id="undo" aria-label="Bekor qilish">↩️</button><button id="save"></button></div>
+<div class="bgfx"><div class="ring"></div><i class="aur a1"></i><i class="aur a2"></i><i class="aur a3"></i><i class="aur a4"></i><div class="grid"></div></div>
+<div id="splash"><div class="orb"><div class="glow"></div><div class="dot"></div><span class="ani" data-e="1f916" data-s="66"></span></div><div class="brand">MULTI-BOT</div><div class="bar"><i></i></div><div class="loadtx"><span id="ltx">Panel yuklanmoqda</span><span class="dots"></span></div></div>
+<div id="app"></div>
+<nav class="nav glass" id="nav" style="display:none"></nav>
+<div class="toast" id="toast"></div>
 <script>
-const S = {"v": "5dd28116", "parts": [{"t": "🛡 Himoya", "items": [{"k": "link", "y": "f", "l": "🔗 Havola va reklama", "h": "Saytlar, t.me havolalar, matn ichiga yashirilgan havolalar va begona kanallarning @nomi. Odamni belgilash (@ism) mumkin.", "o": ["off", "del", "warn", "mute"]}, {"k": "word", "y": "f", "l": "🤬 So'kinish", "h": "O'zbekcha va ruscha so'kinishlarni bot o'zi biladi, yashirib yozilganini ham (s.u.k.a). Siz qo'shgan so'zlar ham shu yerda.", "o": ["off", "del", "warn", "mute"]}, {"k": "adult", "y": "f", "l": "🔞 18+ so'zlar", "h": "Uyatsiz so'zlar: tayyor ro'yxat ichida bor, o'zingiznikini ham qo'shasiz.", "o": ["off", "del", "warn", "mute"]}, {"k": "media", "y": "f", "l": "🖼 Media", "h": "Oddiy a'zolar nima yubora olishini tanlaysiz.", "o": ["off", "del", "warn", "mute"]}, {"k": "length", "y": "f", "l": "📏 Uzun xabar", "h": "Belgilangan uzunlikdan oshgan xabarlar.", "o": ["off", "del", "warn", "mute"]}, {"k": "flood", "y": "f", "l": "🌊 Ko'p xabar (flud)", "h": "Qisqa vaqt ichida ketma-ket ko'p yozish.", "o": ["off", "del", "warn", "mute"]}, {"k": "repeat", "y": "f", "l": "🔁 Takror xabar", "h": "Bir xil xabarni 10 daqiqada 3 marta yuborish.", "o": ["off", "del", "warn", "mute"]}, {"k": "forward", "y": "f", "l": "↪️ Kanaldan uzatish", "h": "Boshqa kanal yoki guruhdan uzatilgan xabar va iqtiboslar. O'z kanalingizdan uzatish mumkin.", "o": ["off", "del", "warn", "mute"]}, {"k": "sender", "y": "f", "l": "🎭 Kanal nomidan yozish", "h": "Shaxsiy akkaunt o'rniga kanal nomidan yozish. Reklamachilar ko'p ishlatadi.", "o": ["off", "del"]}, {"k": "name", "y": "f", "l": "🆔 Reklama ismlar", "h": "Ismiga havola, begona kanal nomi yoki yomon so'z yozib olgan odamning xabarlari.", "o": ["off", "del", "warn", "mute"]}, {"k": "prof", "y": "f", "l": "🔞 Uyatsiz nik va bio", "h": "Niki, username'i yoki tarjimai holida uyatsiz so'z bor odamning, pul evaziga tanishish taklif qilganning xabarlari. Bot nimani tuzatish kerakligini tushuntiradi, tuzatsa o'zi ochadi.", "o": ["off", "del", "warn", "mute"]}, {"k": "lure", "y": "f", "l": "🎣 Odam o'g'irlash", "h": "«Profilimda guruh bor, qo'shiling» deb yozadiganlar. Xohlasangiz, tarjimai holiga guruh havolasini qo'yib olganlar ham.", "o": ["off", "del", "warn", "mute"]}, {"k": "alpha", "y": "f", "l": "🌐 Begona alifbolar", "h": "Xitoycha, hindcha kabi yozuvdagi spam. Qaysi alifbolar taqiqlanishini tanlaysiz.", "o": ["off", "del", "warn", "mute"]}, {"k": "edit", "y": "f", "l": "✏️ Tahrirlangan xabar", "h": "Yozib bo'lib, keyin o'zgartirilgan xabarlar. Reklama yashirishda ishlatiladi.", "o": ["off", "del", "warn", "mute"]}, {"k": "spam_net", "y": "b", "l": "🕸 Guruhlararo spam bahosi"}, {"k": "kind_on", "y": "b", "l": "❤️ Faol a'zolarni asrash"}, {"k": "bio_link", "y": "b", "l": "🔗 Bio'dagi havola ham"}, {"k": "bot_block", "y": "b", "l": "🤖 Begona botni chiqarish"}, {"k": "cmd_clean", "y": "b", "l": "🧹 Begona buyruqni o'chirish"}]}, {"t": "⚖️ Jazolar", "items": [{"k": "mute_min", "y": "n", "l": "«Mute» jazosining muddati", "mn": 1, "mx": 10080, "u": "daqiqa", "p": [10, 20, 45, 60, 120, 180]}, {"k": "warn_max", "y": "n", "l": "Nechanchi ogohlantirishda mute", "mn": 1, "mx": 10, "u": "ta", "p": [1, 2, 3, 4, 5]}, {"k": "warn_mute", "y": "n", "l": "Ogohlantirish to'lganda mute", "mn": 1, "mx": 10080, "u": "daqiqa", "p": [10, 20, 45, 60, 120, 180]}, {"k": "warn_days", "y": "n", "l": "Ogohlantirish necha kunda kuyadi", "mn": 1, "mx": 365, "u": "kun", "p": [1, 3, 7, 30]}, {"k": "hand_mute", "y": "n", "l": "Vaqti aytilmagan /mute", "mn": 1, "mx": 525600, "u": "daqiqa", "p": [10, 30, 60, 360, 1440, 10080]}, {"k": "prof_n", "y": "n", "l": "Necha marta tushuntirsin, keyin jim qilsin", "mn": 1, "mx": 10, "u": "marta", "p": [1, 2, 3, 5, 7, 10]}, {"k": "prof_mute", "y": "n", "l": "Shunda qancha vaqt jim qilsin", "mn": 5, "mx": 10080, "u": "daqiqa", "p": [10, 30, 60, 180, 720, 1440]}, {"k": "flood_n", "y": "n", "l": "Xabarlar soni", "mn": 2, "mx": 50, "u": "ta", "p": [3, 5, 6, 8, 10, 15]}, {"k": "flood_sec", "y": "n", "l": "Vaqt oralig'i", "mn": 2, "mx": 600, "u": "soniya", "p": [3, 5, 6, 10, 15, 30]}, {"k": "max_len", "y": "n", "l": "Eng uzun xabar", "mn": 50, "mx": 4000, "u": "belgi", "p": [200, 300, 400, 600, 800, 1000]}, {"k": "brake_n", "y": "n", "l": "10 daqiqada nechta odam jazolansa, bot o'zini to'xtatadi (0 = to'xtatmaydi)", "mn": 0, "mx": 50, "u": "ta", "p": [0, 3, 5, 10, 20]}]}, {"t": "🚪 Kirish", "items": [{"k": "cap_on", "y": "b", "l": "🧠 Captcha"}, {"k": "raid_on", "y": "b", "l": "🚨 Nakrutka xabari"}, {"k": "raid_cap", "y": "b", "l": "🚨 Nakrutkada o'zi yonsin"}, {"k": "req_on", "y": "b", "l": "✅ So'rovni o'zi qabul qilsin"}, {"k": "req_cap", "y": "b", "l": "🧠 So'rovda captcha"}, {"k": "req_hi", "y": "b", "l": "👋 Qabul qilinganga salom"}, {"k": "welcome_on", "y": "b", "l": "👋 Kutib olish xabari"}, {"k": "wel_once", "y": "b", "l": "👋 Faqat birinchi kirganda"}, {"k": "back_on", "y": "b", "l": "💌 Chiqqanga shaxsiy xabar"}, {"k": "clean_on", "y": "b", "l": "🧹 Kirdi-chiqdini tozalash"}, {"k": "cap_min", "y": "n", "l": "Captcha uchun beriladigan vaqt", "mn": 1, "mx": 60, "u": "daqiqa", "p": [1, 2, 3, 5, 10, 30]}, {"k": "raid_n", "y": "n", "l": "1 daqiqada shuncha odam kirsa — xabar", "mn": 5, "mx": 500, "u": "ta", "p": [10, 20, 30, 50, 100]}, {"k": "welcome_min", "y": "n", "l": "Salom xabari necha daqiqada o'chadi (0 = o'chmaydi)", "mn": 0, "mx": 1440, "u": "daqiqa", "p": [0, 5, 10, 30, 60]}]}, {"t": "🔥 Aktivlik", "items": [{"k": "quiz_auto", "y": "b", "l": "🧠 Kunlik viktorina"}, {"k": "ice_on", "y": "b", "l": "💬 Jimlikni buzish"}, {"k": "morn_on", "y": "b", "l": "☀️ Tong salomi"}, {"k": "streak_on", "y": "b", "l": "🔥 Ketma-ket kunlar"}, {"k": "top_on", "y": "b", "l": "🏆 Haftalik TOP e'loni"}, {"k": "stat_img", "y": "b", "l": "🖼 Rasmli statistika"}, {"k": "lvl_on", "y": "b", "l": "🎉 Yangi daraja tabrigi"}, {"k": "thx_on", "y": "b", "l": "🤝 Hurmat tizimi"}, {"k": "tag_on", "y": "b", "l": "🔔 Belgilash xabari"}, {"k": "game_all", "y": "b", "l": "🎮 O'yinni hamma boshlasin"}, {"k": "vc_on", "y": "b", "l": "🎙 Video chat qo'riqchisi"}, {"k": "vc_tag", "y": "b", "l": "👑 Adminlarni belgilash"}, {"k": "vct_on", "y": "b", "l": "😡 Chatni o'chirib-yoqmang"}, {"k": "ice_min", "y": "n", "l": "Guruh necha daqiqa jim tursa, bot gap boshlasin", "mn": 15, "mx": 1440, "u": "daqiqa", "p": [15, 30, 60, 120, 180, 360]}, {"k": "quiz_dn", "y": "n", "l": "Kunlik viktorinada savollar", "mn": 3, "mx": 40, "u": "ta", "p": [3, 5, 7, 10, 15]}, {"k": "note_sec", "y": "n", "l": "Bot ogohlantirishi necha soniyada o'chadi (0 = o'chmaydi)", "mn": 0, "mx": 3600, "u": "soniya", "p": [0, 30, 60, 120, 300]}, {"k": "media_min", "y": "n", "l": "Media necha daqiqada o'chadi (0 = o'chmaydi)", "mn": 0, "mx": 2800, "u": "daqiqa", "p": [0, 10, 30, 60, 360, 1440]}]}, {"t": "⚙️ Boshqa", "items": [{"k": "night_on", "y": "b", "l": "🌙 Tungi rejim"}, {"k": "report_on", "y": "b", "l": "📬 Kunlik hisobot"}, {"k": "shop_on", "y": "b", "l": "🛒 Ball do'koni"}, {"k": "send_on", "y": "b", "l": "💎 Do'stga ball berish"}, {"k": "watch_on", "y": "b", "l": "👁 Adminlar nazorati"}, {"k": "pros_on", "y": "b", "l": "👑 Pro-adminlar ishlasin"}, {"k": "adm_ban", "y": "b", "l": "👮 Adminlar ham ban qilsin"}, {"k": "adm_game", "y": "b", "l": "🧠 Adminlarga ruxsat"}]}], "acts": {"off": "O'chiq", "del": "Faqat o'chirish", "warn": "Ogohlantirish", "mute": "Mute"}};
+"use strict";
 const tg = window.Telegram && Telegram.WebApp;
-if (tg) { tg.ready(); tg.expand(); }
-const P = new URLSearchParams(location.search);
-const Q = {c: P.get("c") || "", v: P.get("v") || "", t: P.get("t") || "", f: P.get("f") || "", b: P.get("b") || "", n: (P.get("n") || "").split(","), e: P.get("e") === "1"};
-const FM = {o: "off", d: "del", w: "warn", m: "mute"};
-const cur = {}, orig = {}, item = {};
-let fi = 0, bi = 0, ni = 0;
-for (const p of S.parts) for (const it of p.items) {
-  item[it.k] = it;
-  if (it.y === "f") { const c = Q.f[fi++]; if (!c || c === "-") { it.hide = 1; continue; } cur[it.k] = FM[c] || "off"; }
-  else if (it.y === "b") { const c = Q.b[bi++]; if (!c || c === "-") { it.hide = 1; continue; } if (c === "x") it.lock = 1; cur[it.k] = c === "1" ? 1 : 0; }
-  else { const s = Q.n[ni++]; if (s === undefined || s === "") { it.hide = 1; continue; } cur[it.k] = parseInt(s, 10); }
-  orig[it.k] = cur[it.k];
-}
-const $ = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
-const alertMsg = (m) => tg && tg.showAlert ? tg.showAlert(m) : alert(m);
-const haptic = () => { try { tg.HapticFeedback.selectionChanged(); } catch (e) {} };
-document.getElementById("sub").textContent = Q.t ? "👥 " + Q.t : "";
-const box = document.getElementById("msg");
-let ok = true;
-if (!Q.c || !Q.v) { ok = false; box.appendChild($("div", "warn", "Bu sahifani botdagi «📱 Panelni ochish» tugmasi orqali oching.")); }
-else if (Q.v !== S.v) { ok = false; box.appendChild($("div", "warn", "Bu sahifa botning boshqa versiyasi uchun. Bot egasi yangi index.html faylini saytga qayta yuklashi kerak.")); }
-const parts = S.parts.filter(p => p.items.some(it => !it.hide));
-if (!ok) document.getElementById("list").style.cssText = "opacity:.5;pointer-events:none";
-let tab = 0;
-const tabs = document.getElementById("tabs"), list = document.getElementById("list"), save = document.getElementById("save"), bar = document.getElementById("bar");
-const ICON = {off: "❌", del: "🗑", warn: "⚠️", mute: "🔇"};
-function human(v, u) {
-  if (u === "daqiqa") { if (v >= 1440 && v % 1440 === 0) return v / 1440 + " kun"; if (v >= 60 && v % 60 === 0) return v / 60 + " soat"; }
-  if (u === "soniya" && v >= 60 && v % 60 === 0) return v / 60 + " daqiqa";
-  return v + " " + u;
-}
-function changed() { return Object.keys(cur).filter(k => cur[k] !== orig[k]); }
-function refresh() {
-  const n = changed().length;
-  bar.style.display = ok && n ? "flex" : "none";
-  save.textContent = "💾 Saqlash (" + n + ")";
-  try { n ? tg.enableClosingConfirmation() : tg.disableClosingConfirmation(); } catch (e) {}
-}
-function draw() {
-  tabs.innerHTML = ""; list.innerHTML = "";
-  parts.forEach((p, i) => { const b = $("button", "tab" + (i === tab ? " on" : ""), p.t); b.onclick = () => { tab = i; haptic(); draw(); }; tabs.appendChild(b); });
-  if (!parts.length) return;
-  for (const it of parts[tab].items) {
-    if (it.hide) continue;
-    const card = $("div", "card" + (cur[it.k] !== orig[it.k] ? " ch" : "") + (it.lock ? " lock" : ""));
-    if (it.y === "b") {
-      const row = $("div", "row"), l = $("div", "lbl", it.l);
-      if (it.lock) l.appendChild($("span", "badge", "🔒 VIP"));
-      const sw = $("button", "sw" + (cur[it.k] ? " on" : ""));
-      sw.onclick = () => { if (it.lock) return alertMsg("Bu VIP funksiya. Yoqish uchun bot egasiga yozing."); cur[it.k] = cur[it.k] ? 0 : 1; haptic(); draw(); };
-      row.appendChild(l); row.appendChild(sw); card.appendChild(row);
-    } else if (it.y === "f") {
-      card.appendChild($("div", "lbl", it.l)); card.appendChild($("div", "hint", it.h));
-      const seg = $("div", "seg");
-      let opts = Q.e ? it.o.filter(a => a === "off" || a === "del") : it.o;
-      if (opts.indexOf(cur[it.k]) < 0) opts = opts.concat([cur[it.k]]);
-      for (const a of opts) {
-        const b = $("button", (a === cur[it.k] ? "on" : "") + (a === "off" ? " off" : ""), (ICON[a] || "") + " " + S.acts[a]);
-        b.onclick = () => { cur[it.k] = a; haptic(); draw(); };
-        seg.appendChild(b);
-      }
-      card.appendChild(seg);
-    } else {
-      card.appendChild($("div", "lbl", it.l));
-      const hint = $("div", "hint");
-      card.appendChild(hint);
-      const row = $("div", "num"), minus = $("button", "", "−"), plus = $("button", "", "+"), inp = $("input"), chips = $("div", "chips");
-      inp.type = "number"; inp.inputMode = "numeric"; inp.min = it.mn; inp.max = it.mx; inp.value = cur[it.k];
-      const step = it.mx <= 20 ? 1 : it.mx <= 600 ? 5 : 10;
-      const paint = () => {
-        hint.textContent = "Hozir: " + human(cur[it.k], it.u) + " · " + it.mn + " dan " + it.mx + " gacha";
-        card.className = "card" + (cur[it.k] !== orig[it.k] ? " ch" : "");
-        for (const c of chips.children) c.className = +c.dataset.v === cur[it.k] ? "on" : "";
-        refresh();
-      };
-      const set = (v) => { v = Math.max(it.mn, Math.min(it.mx, isNaN(v) ? orig[it.k] : v)); cur[it.k] = v; inp.value = v; paint(); };
-      minus.onclick = () => { haptic(); set(cur[it.k] - step); };
-      plus.onclick = () => { haptic(); set(cur[it.k] + step); };
-      inp.oninput = () => { const v = parseInt(inp.value, 10); if (!isNaN(v) && v >= it.mn && v <= it.mx) { cur[it.k] = v; paint(); } };
-      inp.onchange = () => set(parseInt(inp.value, 10));
-      for (const pv of it.p || []) { const c = $("button", "", human(pv, it.u)); c.dataset.v = pv; c.onclick = () => { haptic(); set(pv); }; chips.appendChild(c); }
-      row.appendChild(minus); row.appendChild(inp); row.appendChild(plus); card.appendChild(row);
-      if ((it.p || []).length) card.appendChild(chips);
-      paint();
-    }
-    list.appendChild(card);
+const Q = new URLSearchParams(location.search);
+const API = (Q.get("api") || location.origin).replace(/\/$/, "");
+let BOT = "__BOT__";
+const app = document.getElementById("app"), nav = document.getElementById("nav");
+let ME = null, VIEW = "home", STACK = [];
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor("bg_color"); } catch (e) {} }
+const dark = !(tg && tg.colorScheme === "light");
+if (!dark) document.documentElement.classList.add("light");
+// uchqunlar
+(function () { const fx = document.querySelector(".bgfx"); for (let i = 0; i < 14; i++) { const b = document.createElement("b"); b.style.left = Math.random() * 100 + "vw"; b.style.animationDelay = -Math.random() * 9 + "s"; b.style.animationDuration = 7 + Math.random() * 8 + "s"; fx.appendChild(b); } })();
+
+// ---- yordamchilar
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in props || {}) {
+    const v = props[k];
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "cls") e.className = v; else if (k === "on") for (const ev in v) e.addEventListener(ev, v[ev]);
+    else if (k === "style") e.style.cssText = v; else if (k === "html") e.innerHTML = v; else e.setAttribute(k, v);
   }
-  refresh();
+  for (const c of kids.flat(9)) if (c !== null && c !== undefined && c !== false) e.appendChild(typeof c === "object" ? c : document.createTextNode(String(c)));
+  return e;
 }
-document.getElementById("undo").onclick = () => { for (const k in orig) cur[k] = orig[k]; haptic(); draw(); };
-save.onclick = () => {
-  const out = {v: S.v, c: Q.c, f: {}, b: {}, n: {}};
-  for (const k of changed()) out[item[k].y][k] = cur[k];
-  const data = JSON.stringify(out);
-  if (!tg || !tg.sendData || tg.platform === "unknown") return alertMsg("Sahifani Telegram ichida, botdagi tugma orqali oching.");
-  if (data.length > 4000) return alertMsg("O'zgarish juda ko'p. Bir qismini saqlab, keyin qolganini qiling.");
-  tg.sendData(data);
+const EMO = {"1f916": "🤖", "1f525": "🔥", "1f680": "🚀", "1f48e": "💎", "2728": "✨", "1f451": "👑", "1f4ca": "📊", "2699_fe0f": "⚙️", "1f44b": "👋", "1f389": "🎉", "1f9e0": "🧠", "1f514": "🔔", "1f6a8": "🚨", "1f4ac": "💬", "26a0_fe0f": "⚠️", "2705": "✅", "1f4e3": "📣", "1f3c6": "🏆", "1f512": "🔒", "23f3": "⏳", "1f4c8": "📈", "1f381": "🎁", "1f9f9": "🧹", "1f44d": "👍", "1f4aa": "💪", "2b50": "⭐", "1f60a": "😊", "1f973": "🥳", "1f440": "👀", "1f4a5": "💥", "1f465": "👥", "26a1": "⚡"};
+function ani(code, size) {   // animatsiyali emoji (Noto). Yuklanmasa oddiy emoji qoladi
+  const s = size || 24, sp = h("span", {cls: "ani", style: "width:" + s + "px;height:" + s + "px;font-size:" + Math.round(s * .82) + "px"}, EMO[code] || "✨");
+  const img = new Image(); img.width = s; img.height = s; img.alt = EMO[code] || "";
+  img.onload = () => { sp.textContent = ""; sp.appendChild(img); };
+  img.src = "https://fonts.gstatic.com/s/e/notoemoji/latest/" + code + "/512.webp";
+  return sp;
+}
+document.querySelectorAll("[data-e]").forEach(x => x.replaceWith(ani(x.dataset.e, +x.dataset.s)));
+const haptic = (k) => { try { k === "ok" ? tg.HapticFeedback.notificationOccurred("success") : k === "bad" ? tg.HapticFeedback.notificationOccurred("error") : tg.HapticFeedback.selectionChanged(); } catch (e) {} };
+let tt;
+function toast(msg, kind) { const t = document.getElementById("toast"); t.textContent = msg; t.className = "toast on " + (kind || ""); clearTimeout(tt); tt = setTimeout(() => t.className = "toast " + (kind || ""), 2400); haptic(kind === "bad" ? "bad" : kind === "good" ? "ok" : ""); }
+async function api(name, body) {
+  const r = await fetch(API + "/api/" + name, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({init: tg ? tg.initData : ""}, body || {}))});
+  let j = {}; try { j = await r.json(); } catch (e) { throw new Error("Server javob bermadi"); }
+  if (!r.ok || j.error) throw new Error(j.error || "Xato");
+  return j;
+}
+const fmt = (n) => (n || 0).toLocaleString("ru-RU").replace(/,/g, " ");
+const ago = (ts) => { if (!ts) return "—"; const s = Date.now() / 1000 - ts; if (s < 60) return "hozirgina"; if (s < 3600) return Math.floor(s / 60) + " daq oldin"; if (s < 86400) return Math.floor(s / 3600) + " soat oldin"; if (s < 86400 * 30) return Math.floor(s / 86400) + " kun oldin"; return new Date(ts * 1000).toLocaleDateString("ru-RU"); };
+const when = (ts) => new Date(ts * 1000).toLocaleString("ru-RU", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"});
+const human = (v, u) => { if (u === "daqiqa") { if (v >= 1440 && v % 1440 === 0) return v / 1440 + " kun"; if (v >= 60 && v % 60 === 0) return v / 60 + " soat"; } if (u === "soniya" && v >= 60 && v % 60 === 0) return v / 60 + " daqiqa"; return v + " " + u; };
+const initials = (n) => (n || "?").replace(/[^\p{L}\p{N} ]/gu, "").trim().split(/\s+/).slice(0, 2).map(x => x[0] || "").join("").toUpperCase() || "?";
+const PHOTO = {};
+function avatar(u, size, cid) {
+  const a = h("div", {cls: "ava" + (size ? " " + size : "")}, initials(u.name));
+  const hue = ((u.id || 0) * 47) % 360; a.style.background = "linear-gradient(135deg,hsl(" + hue + ",70%,55%),hsl(" + ((hue + 60) % 360) + ",70%,45%))";
+  const put = (img) => { if (img) { a.textContent = ""; a.appendChild(h("img", {src: img, alt: ""})); } };
+  if (PHOTO[u.id] !== undefined) put(PHOTO[u.id]);
+  else if (u.id && (ME && (ME.owner || u.id === ME.me.id || cid !== undefined))) api("photo", {uid: u.id, cid: cid}).then(r => { PHOTO[u.id] = r.img; put(r.img); }).catch(() => { PHOTO[u.id] = ""; });
+  return a;
+}
+function openAccount(u, cid) {
+  haptic();
+  if (u.username) { const link = "https://t.me/" + u.username; tg && tg.openTelegramLink ? tg.openTelegramLink(link) : window.open(link); }
+  else api("mention", {uid: u.id, cid: cid}).then(() => toast("Botga havola yubordim: ismni bosing 👆", "good")).catch(e => toast(e.message, "bad"));
+}
+function nameLink(u, cid) { return h("a", {href: "#", on: {click: (e) => { e.preventDefault(); openAccount(u, cid); }}}, u.name || "Noma'lum"); }
+function copy(t) { (navigator.clipboard ? navigator.clipboard.writeText(String(t)) : Promise.reject()).then(() => toast("Nusxalandi ✅", "good")).catch(() => toast(String(t))); }
+function sec(code, text) { return h("div", {cls: "sec"}, code ? ani(code, 22) : null, text); }
+const TC = ["rgba(99,102,241,.55)", "rgba(236,72,153,.5)", "rgba(6,182,212,.5)", "rgba(245,158,11,.5)", "rgba(34,197,94,.5)", "rgba(168,85,247,.55)", "rgba(239,68,68,.45)", "rgba(14,165,233,.5)"];
+function tile(code, num, label, onclick, i) { return h("div", {cls: "tile glass" + (onclick ? " click" : ""), style: "--tc:" + TC[(i || 0) % TC.length] + ";animation-delay:" + (i || 0) * 40 + "ms", on: onclick ? {click: onclick} : null}, h("div", {cls: "ic"}, ani(code, 30)), h("div", {cls: "l"}, label), h("div", {cls: "n"}, num)); }
+function acts(list) {   // [emoji, nom, bosilganda]
+  return h("div", {cls: "grid3"}, list.map(([e, t, fn], i) => h("button", {cls: "act glass", style: "--tc:" + TC[i % TC.length] + ";animation-delay:" + i * 30 + "ms", on: {click: () => { haptic(); fn(); }}}, h("span", {cls: "e"}, e), h("span", null, t))));
+}
+const panel = (data, cid, title) => go("panel", {data, cid, title});
+// ---- botdagi tugmali sahifalar (har bir tugma web panelda ham ishlaydi)
+const OKTAG = {B: "b", STRONG: "b", I: "i", EM: "i", U: "u", INS: "u", S: "s", STRIKE: "s", DEL: "s", CODE: "code", PRE: "pre", BLOCKQUOTE: "blockquote", BR: "br"};
+function tgHtml(str) {
+  const doc = new DOMParser().parseFromString("<div>" + String(str || "").replace(/\n/g, "<br>") + "</div>", "text/html");
+  const out = document.createDocumentFragment();
+  (function walk(src, dst) {
+    for (const n of src.childNodes) {
+      if (n.nodeType === 3) { dst.appendChild(document.createTextNode(n.nodeValue)); continue; }
+      if (n.nodeType !== 1) continue;
+      const tag = n.tagName;
+      if (OKTAG[tag]) { const e = document.createElement(OKTAG[tag]); dst.appendChild(e); walk(n, e); }
+      else if (tag === "A") {
+        const href = n.getAttribute("href") || "";
+        const e = h("a", {href: "#", on: {click: (ev) => { ev.preventDefault(); openUrl(href); }}}); dst.appendChild(e); walk(n, e);
+      } else if (tag === "TG-SPOILER" || (tag === "SPAN" && n.classList.contains("tg-spoiler"))) { const e = h("span", {cls: "spoiler", on: {click: () => e.classList.remove("spoiler")}}); dst.appendChild(e); walk(n, e); }
+      else walk(n, dst);
+    }
+  })(doc.body.firstChild, out);
+  return out;
+}
+function openUrl(u) {
+  if (!u) return;
+  if (/^https:\/\/t\.me\//.test(u) || /^tg:/.test(u)) { if (/^tg:\/\/user\?id=(\d+)/.test(u)) { const id = +u.match(/id=(\d+)/)[1]; return openAccount({id}); } return tg && tg.openTelegramLink && /^https/.test(u) ? tg.openTelegramLink(u) : (location.href = u); }
+  if (/^https?:/.test(u)) return tg && tg.openLink ? tg.openLink(u) : window.open(u);
+}
+async function bridgeInto(box, cid, data, opt) {
+  opt = opt || {};
+  box.innerHTML = ""; box.append(...skel(3));
+  let r;
+  try { r = await api(opt.input !== undefined ? "panel_input" : "panel", {cid, data, text: opt.input}); }
+  catch (e) { box.innerHTML = ""; box.append(empty("26a0_fe0f", e.message), h("button", {cls: "btn", on: {click: () => bridgeInto(box, cid, data)}}, "🔄 Qayta urinish")); return; }
+  if (r.toast) toast(r.toast, /^❌|xato|yo'q/i.test(r.toast) ? "bad" : "good");
+  if (r.text === null && !r.kb.length) { if (opt.onClose) opt.onClose(); return; }
+  box.innerHTML = "";
+  const press = (b) => {
+    haptic();
+    if (b.g !== undefined) { GTAB = "main"; return go("group", b.g); }
+    if (b.d) { if (/\|close$/.test(b.d)) return opt.onClose ? opt.onClose() : back(); return opt.nav ? opt.nav(b.d) : bridgeInto(box, cid, b.d, opt); }
+    if (b.u && b.u.indexOf("webapp:") === 0) return toast("Siz allaqachon paneldasiz 🙂");
+    if (b.u) return openUrl(b.u);
+    toast("Bu tugma botning o'zida ishlaydi", "bad"); tg && tg.openTelegramLink && BOT && tg.openTelegramLink("https://t.me/" + BOT);
+  };
+  if (r.text) box.append(h("div", {cls: "tgtext glass"}, tgHtml(r.text)));
+  if (r.input) {
+    if (r.input.photo) box.append(h("div", {cls: "warnbox"}, "📎 Bu yerga rasm yoki fayl kerak. Uni botning o'ziga yuboring."), h("button", {cls: "btn pri", style: "margin-bottom:12px", on: {click: () => tg.openTelegramLink("https://t.me/" + BOT)}}, "🤖 Botga o'tish"));
+    else {
+      const ta = h("textarea", {placeholder: "Javobni shu yerga yozing...", maxlength: 4000, style: "min-height:110px"});
+      box.append(h("div", {cls: "inbox glass"}, h("div", {cls: "lb", style: "font-weight:800;margin-bottom:8px"}, "✍️ Bot javobingizni kutyapti"), ta,
+        h("div", {cls: "btns"}, h("button", {cls: "btn", on: {click: () => api("panel_cancel").then(() => { toast("Bekor qilindi"); bridgeInto(box, cid, data, Object.assign({}, opt, {input: undefined})); })}}, "✖️ Bekor"),
+          h("button", {cls: "btn pri", on: {click: () => { if (!ta.value.trim()) return toast("Matn yozing", "bad"); bridgeInto(box, cid, data, Object.assign({}, opt, {input: ta.value})); }}}, "📤 Yuborish"))));
+    }
+  }
+  const kb = h("div", {cls: "kb"});
+  r.kb.forEach(row => {
+    const line = h("div", {cls: "kbr", style: "grid-template-columns:repeat(" + row.length + ",1fr)"});
+    row.forEach(b => line.append(h("button", {cls: "kbtn " + (b.s || "") + (b.bot ? " botonly" : "") + (b.u && b.u.indexOf("webapp:") ? " url" : ""), on: {click: () => press(b)}}, b.t)));
+    kb.append(line);
+  });
+  box.append(kb);
+  if (opt.scroll !== false && box.getBoundingClientRect().top < 0) box.scrollIntoView({behavior: "smooth", block: "start"});
+}
+const PANELVIEW = function (a) {
+  if (a.title) app.append(h("div", {cls: "crumb"}, "🎛 ", a.title));
+  const box = h("div"); app.append(box);
+  bridgeInto(box, a.cid, a.data, {nav: (d) => go("panel", {cid: a.cid, data: d, title: a.title})});
 };
-draw();
+function skel(n) { return Array.from({length: n || 4}, () => h("div", {cls: "skel"})); }
+function empty(code, text) { return h("div", {cls: "empty"}, ani(code, 64), h("div", null, text)); }
+function setBack(on) { if (!tg || !tg.BackButton) return; on ? tg.BackButton.show() : tg.BackButton.hide(); }
+if (tg && tg.BackButton) tg.BackButton.onClick(() => back());
+function go(view, arg, push) { if (push !== false) STACK.push([VIEW, CUR]); VIEW = view; CUR = arg; render(); }
+let CUR = null;
+function back() { closeSheet(); if (STACK.length) { const [v, a] = STACK.pop(); VIEW = v; CUR = a; render(); } }
+
+// ---- oyna
+let sheetEl, sheetBg;
+function openSheet(...content) {
+  closeSheet(true);
+  sheetBg = h("div", {cls: "sheetbg", on: {click: () => closeSheet()}});
+  sheetEl = h("div", {cls: "sheet"}, h("div", {cls: "grab"}), ...content);
+  document.body.append(sheetBg, sheetEl);
+  requestAnimationFrame(() => { sheetBg.classList.add("on"); sheetEl.classList.add("on"); });
+  return sheetEl;
+}
+function closeSheet(now) {
+  const a = sheetEl, b = sheetBg; sheetEl = sheetBg = null;
+  if (!a) return;
+  a.classList.remove("on"); b.classList.remove("on");
+  setTimeout(() => { a.remove(); b.remove(); }, now ? 0 : 320);
+}
+
+// ---- asosiy chizish
+function render() {
+  window.scrollTo(0, 0);
+  app.innerHTML = "";
+  setBack(STACK.length > 0);
+  const tabs = navTabs();
+  nav.innerHTML = "";
+  nav.style.display = tabs.length > 1 ? "flex" : "none";
+  for (const [v, icon, label] of tabs) nav.appendChild(h("button", {cls: v === rootOf(VIEW) ? "on" : "", on: {click: () => { haptic(); STACK = []; VIEW = v; CUR = null; render(); }}}, h("span", {cls: "i"}, icon), label));
+  const fn = VIEWS[VIEW] || VIEWS.home;
+  fn(CUR);
+}
+function rootOf(v) { return {group: ME.owner ? "rooms" : "manage", person: "people"}[v] || v; }
+function navTabs() {
+  if (ME.owner) return [["home", "🏠", "Bosh"], ["people", "👥", "Odamlar"], ["rooms", "💬", "Guruhlar"], ["profile", "👤", "Profil"]];
+  const t = [["profile", "👤", "Profil"], ["mygroups", "🏆", "Guruhlarim"]];
+  if (ME.manage.length) t.splice(1, 0, ["manage", "⚙️", "Boshqaruv"]);
+  return t;
+}
+
+const VIEWS = {panel: PANELVIEW};
+VIEWS.home = async function () {
+  if (!ME.owner) return VIEWS.profile();
+  app.append(heroMe());
+  const box = h("div", {cls: "grid"}, ...skel(6)); app.append(sec("1f4ca", "Umumiy holat"), box);
+  let o; try { o = await api("owner"); } catch (e) { box.replaceWith(empty("26a0_fe0f", e.message)); return; }
+  box.innerHTML = "";
+  [["1f4ac", fmt(o.groups), "Guruhlar", () => go("rooms")], ["1f4e3", fmt(o.channels), "Kanallar", () => go("rooms")], ["1f525", fmt(o.members), "Jami a'zolar"],
+   ["1f916", fmt(o.started), "START bosgan", () => go("people", "started")], ["1f451", fmt(o.owners), "Guruh egalari", () => go("people", "owners")], ["2705", fmt(o.phones), "Raqam tasdiqlagan", () => go("people", "phone")],
+   ["1f48e", fmt(o.vip), "VIP guruhlar", () => go("rooms")], ["1f440", fmt(o.today), "24 soatda kirgan"], ["1f6a8", fmt(o.errs), "24 soatda xato"], ["1f381", fmt(o.orders + o.asks), "Yangi so'rovlar"]]
+    .forEach((x, i) => box.append(tile(x[0], x[1], x[2], x[3], i)));
+  app.append(sec("1f451", "Bot egasi paneli"), acts([["📢", "Xabar tarqatish", () => panel("own|cast", null, "Xabar tarqatish")], ["💎", "VIP va tariflar", () => panel("own|vip", null, "VIP")], ["🛍", "Buyurtmalar", () => panel("own|orders", null, "Buyurtmalar")],
+    ["🌍", "Bot rejimi", () => panel("own|mode", null, "Bot rejimi")], ["📝", "Bot matnlari", () => panel("own|texts", null, "Bot matnlari")], ["🔗", "Havolalar", () => panel("own|links", null, "Havolalar")],
+    ["🧩", "Funksiyalar", () => panel("own|funcs", null, "Funksiyalar")], ["🚨", "Xatolar", () => panel("own|errs", null, "Xatolar")], ["💾", "Zaxira", () => panel("own|backup", null, "Zaxira")],
+    ["🛡", "Firibgarlar", () => panel("own|scams", null, "Firibgarlar")], ["📱", "Mini App", () => panel("own|app", null, "Mini App")], ["🎛", "Hammasi", () => panel("own|home", null, "Bot egasi")]]));
+  app.append(sec("26a1", "Tezkor"));
+  const main = ME.manage.find(r => r.main);
+  app.append(h("div", {cls: "btns"},
+    main ? h("button", {cls: "btn pri", on: {click: () => go("group", 0)}}, "⚙️ Asosiy guruh") : null,
+    h("button", {cls: "btn", on: {click: () => go("people")}}, "👥 Odamlar"),
+    h("button", {cls: "btn", on: {click: () => go("rooms")}}, "💬 Guruhlar"),
+    h("button", {cls: "btn", on: {click: phoneModeSheet}}, "📱 Telefon: " + {ask: "so'raladi", need: "majburiy", off: "o'chiq"}[o.phone_mode])));
+  if (o.free) app.append(h("div", {cls: "warnbox", style: "margin-top:12px"}, "🎁 Hozir hamma funksiya hamma guruhga tekin rejimda."));
+};
+function phoneModeSheet() {
+  const pick = (v) => api("phone_mode", {v}).then(() => { toast("Saqlandi ✅", "good"); closeSheet(); render(); }).catch(e => toast(e.message, "bad"));
+  openSheet(h("div", {cls: "hname center"}, "📱 Telefon tasdiqlash"), h("div", {cls: "hsub center", style: "margin:6px 0 14px"}, "START bosgan odamdan raqamini bir marta so'rash. Raqamni faqat siz ko'rasiz."),
+    h("button", {cls: "btn ok", style: "margin-bottom:8px", on: {click: () => pick("ask")}}, "🟡 So'rash, o'tkazib yuborsa bo'ladi (tavsiya)"),
+    h("button", {cls: "btn warn", style: "margin-bottom:8px", on: {click: () => pick("need")}}, "🔴 Majburiy"),
+    h("button", {cls: "btn", on: {click: () => pick("off")}}, "⚪ So'ramaslik"));
+}
+function heroMe() {
+  const m = ME.me;
+  return h("div", {cls: "hero"}, avatar(m), h("div", {style: "min-width:0"}, h("div", {cls: "hname"}, m.name), h("div", {cls: "hsub"}, m.username ? "@" + m.username : "username yo'q"),
+    ME.owner ? h("span", {cls: "chip gold"}, "👑 Bot egasi") : ME.manage.length ? h("span", {cls: "chip blue"}, "⚙️ Guruh egasi") : h("span", {cls: "chip"}, "👤 A'zo"),
+    m.premium ? h("span", {cls: "chip blue"}, "⭐ Premium") : null));
+}
+
+VIEWS.profile = function () {
+  const m = ME.me;
+  app.append(heroMe());
+  app.append(sec("1f44b", "Ma'lumotlarim"));
+  const kv = h("div", {cls: "glass", style: "padding:4px 14px"},
+    h("div", {cls: "kv"}, h("span", null, "🆔 ID"), h("b", {on: {click: () => copy(m.id)}}, m.id + " 📋")),
+    h("div", {cls: "kv"}, h("span", null, "👤 Username"), h("b", null, m.username ? "@" + m.username : "yo'q")),
+    h("div", {cls: "kv"}, h("span", null, "📱 Raqam"), h("b", null, m.phone || "tasdiqlanmagan")),
+    h("div", {cls: "kv"}, h("span", null, "🤖 Bot"), h("b", null, m.started ? "START bosilgan ✅" : "START bosilmagan")));
+  app.append(kv);
+  const b = h("div", {cls: "btns"});
+  if (!m.phone && ME.phone_mode !== "off") b.append(h("button", {cls: "btn pri", on: {click: sharePhone}}, "📱 Raqamni tasdiqlash"));
+  if (m.phone) b.append(h("button", {cls: "btn", on: {click: () => tg.showConfirm ? tg.showConfirm("Raqamingiz botdan o'chirilsinmi?", (ok) => ok && delPhone()) : delPhone()}}, "🗑 Raqamni o'chirish"));
+  b.append(h("button", {cls: "btn", on: {click: () => tg.openTelegramLink("https://t.me/" + BOT + "?start=profil")}}, "🤖 Botda ochish"));
+  app.append(b);
+  if (m.phone || ME.phone_mode !== "off") app.append(h("div", {cls: "hsub", style: "margin:8px 4px"}, "🔒 Raqamingizni faqat bot egasi ko'radi. Guruh a'zolari va guruh egalari ko'rmaydi."));
+  app.append(sec("2728", "Botdagi imkoniyatlar"), acts([["🏆", "TOP a'zolar", () => panel("me|top", null, "TOP")], ["🔗", "Taklif havolam", () => panel("me|ref", null, "Taklif")], ["🛒", "Ball do'koni", () => panel("me|shop", null, "Do'kon")],
+    ["🎯", "Vazifalar", () => panel("me|quest", null, "Vazifalar")], ["🎂", "Tug'ilgan kun", () => panel("me|bday", null, "Tug'ilgan kun")], ["📖", "Qo'llanma", () => panel("me|guide", null, "Qo'llanma")],
+    ["💎", "Tariflar", () => panel("me|tariff", null, "Tariflar")], ["⚙️", "Guruhlarim", () => panel("me|mine", null, "Guruhlarim")], ["🤖", "Bot menyusi", () => panel("me|start", null, "Bot menyusi")]]));
+  if (ME.member.length) { app.append(sec("1f3c6", "Guruhlardagi o'rnim")); ME.member.slice(0, 3).forEach(g => app.append(memberCard(g))); if (ME.member.length > 3) app.append(h("button", {cls: "btn more", on: {click: () => go("mygroups")}}, "Hammasi (" + ME.member.length + ")")); }
+};
+function sharePhone() {
+  if (tg && tg.requestContact) tg.requestContact((ok) => { if (ok) { toast("Rahmat! Raqam tasdiqlandi ✅", "good"); setTimeout(reload, 1200); } else toast("Bekor qilindi"); });
+  else tg.openTelegramLink("https://t.me/" + BOT + "?start=profil");
+}
+function delPhone() { api("me_set", {what: "phone_del"}).then(() => { toast("O'chirildi", "good"); reload(); }).catch(e => toast(e.message, "bad")); }
+function memberCard(g) {
+  const sw = h("button", {cls: "sw" + (g.tags ? " on" : "")});
+  sw.onclick = () => api("me_set", {what: "tags", cid: g.cid}).then(r => { g.tags = r.tags; sw.className = "sw" + (r.tags ? " on" : ""); toast(r.tags ? "Belgilashsa aytaman 🔔" : "Endi bezovta qilmayman 🔕", "good"); }).catch(e => toast(e.message, "bad"));
+  return h("div", {cls: "glass set"}, h("div", {cls: "hd"}, h("div", null, h("div", {cls: "lb"}, g.title), h("div", {cls: "hn"}, "🎖 " + g.level + " · ✉️ " + fmt(g.msgs) + " xabar" + (g.pts !== null ? " · 💎 " + fmt(g.pts) + " ball" : ""))), g.vip ? h("span", {cls: "chip gold"}, "💎 VIP") : null),
+    h("div", {cls: "hn", style: "margin-top:8px"}, g.left ? "Keyingi darajagacha: " + fmt(g.left) + " xabar" : "Eng yuqori daraja! 🏆", g.warns ? " · ⚠️ Ogohlantirish: " + g.warns + "/" + g.wmax : ""),
+    h("div", {cls: "hd", style: "margin-top:10px"}, h("div", {cls: "hn"}, "🔔 Meni belgilashsa, shaxsiy xabar kelsin"), sw));
+}
+VIEWS.mygroups = function () {
+  app.append(sec("1f3c6", "Men a'zo bo'lgan guruhlar"));
+  if (!ME.member.length) app.append(empty("1f440", "Bot turgan guruhlarda hali yozmagansiz."));
+  ME.member.forEach(g => app.append(memberCard(g)));
+};
+VIEWS.manage = function () {
+  app.append(sec("2699_fe0f", "Boshqaradigan guruhlarim"));
+  if (!ME.manage.length) app.append(empty("1f916", "Hali guruh ulamagansiz. Botni guruhingizga qo'shing va admin qiling."));
+  ME.manage.forEach((r, i) => app.append(roomRow(r, () => go("group", r.cid), i)));
+  if (ME.manage.length) app.append(sec("2699_fe0f", "Tezkor"), acts([["📊", "Statistika", () => go("group", ME.manage[0].cid)], ["🛡", "Adminlar", () => { GTAB = "adm"; go("group", ME.manage[0].cid); }], ["🎛", "To'liq panel", () => { GTAB = "full"; go("group", ME.manage[0].cid); }]]));
+  app.append(h("button", {cls: "btn pri", style: "margin-top:10px", on: {click: () => tg.openTelegramLink("https://t.me/" + BOT + "?startgroup=start")}}, "➕ Botni yangi guruhga qo'shish"));
+};
+function roomRow(r, click, i) {
+  return h("div", {cls: "row glass click", style: "animation:rise .35s both;animation-delay:" + (i || 0) * 30 + "ms", on: {click}},
+    h("div", {cls: "ava sm", style: "background:linear-gradient(135deg,#00c2a8,#5b8cff)"}, r.kind === "channel" ? "📣" : "👥"),
+    h("div", {cls: "t"}, h("b", null, r.title), h("span", null, [r.kind === "channel" ? "Kanal" : null, r.members ? fmt(r.members) + " a'zo" : null, r.username ? "@" + r.username : null, r.bname ? "👑 " + r.bname : null].filter(Boolean).join(" · ") || "Guruh")),
+    r.vip ? h("span", {cls: "chip gold"}, "💎") : null, r.paused ? h("span", {cls: "chip red"}, "⏸") : null, r.blocked ? h("span", {cls: "chip red"}, "🚫") : null, h("span", {cls: "go"}, "›"));
+}
+
+// ---- egasi: odamlar
+VIEWS.people = function (preset) {
+  let f = preset || "all", q = "", page = 0, total = 0;
+  const list = h("div"), more = h("button", {cls: "btn more", style: "display:none"}, "Yana ko'rsatish");
+  const count = h("div", {cls: "hsub", style: "margin:0 4px 8px"});
+  const inp = h("input", {placeholder: "🔍 Ism, @username, ID yoki raqam", type: "search"});
+  let timer; inp.oninput = () => { clearTimeout(timer); timer = setTimeout(() => { q = inp.value.trim(); page = 0; load(true); }, 350); };
+  const chips = h("div", {cls: "chips"});
+  [["all", "Hammasi"], ["started", "🤖 START bosgan"], ["phone", "📱 Raqamli"], ["owners", "👑 Guruh egalari"]].forEach(([k, t]) => chips.append(h("button", {cls: k === f ? "on" : "", on: {click: (e) => { f = k; page = 0; [...chips.children].forEach(c => c.className = ""); e.target.className = "on"; haptic(); load(true); }}}, t)));
+  app.append(sec("1f465", "Botdagi odamlar"), h("div", {cls: "search"}, inp), chips, count, list, more);
+  more.onclick = () => { page++; load(false); };
+  async function load(fresh) {
+    if (fresh) { list.innerHTML = ""; list.append(...skel(5)); }
+    try {
+      const r = await api("people", {q, f, page});
+      if (fresh) list.innerHTML = "";
+      total = r.total; count.textContent = "Topildi: " + fmt(total) + " ta";
+      if (!r.items.length && fresh) list.append(empty("1f440", "Hech kim topilmadi"));
+      r.items.forEach((u, i) => list.append(personRow(u, () => openPerson(u), i)));
+      more.style.display = (page + 1) * 30 < total ? "flex" : "none";
+    } catch (e) { list.innerHTML = ""; list.append(empty("26a0_fe0f", e.message)); }
+  }
+  load(true);
+};
+function personRow(u, click, i, extra) {
+  return h("div", {cls: "row glass click", style: "animation:rise .3s both;animation-delay:" + Math.min(i || 0, 12) * 25 + "ms", on: {click}}, avatar(u, "sm", extra && extra.cid),
+    h("div", {cls: "t"}, h("b", null, u.name), h("span", null, [u.username ? "@" + u.username : "id " + u.id, u.phone ? "📱 " + u.phone : null, extra && extra.sub ? extra.sub : ago(u.seen)].filter(Boolean).join(" · "))),
+    u.started === false ? h("span", {cls: "chip"}, "⚪") : null, extra && extra.badge ? extra.badge : null, h("span", {cls: "go"}, "›"));
+}
+async function openPerson(u) {
+  haptic();
+  const body = h("div", null, ...skel(3));
+  openSheet(h("div", {cls: "center"}, avatar(u, "xl"), h("div", {cls: "hname", style: "margin-top:10px"}, nameLink(u)), h("div", {cls: "hsub"}, u.username ? "@" + u.username : "username yo'q")), body);
+  let p; try { p = await api("user", {uid: u.id}); } catch (e) { body.innerHTML = ""; body.append(empty("26a0_fe0f", e.message)); return; }
+  body.innerHTML = "";
+  body.append(h("div", {cls: "glass", style: "padding:4px 14px;margin-top:14px"},
+    h("div", {cls: "kv"}, h("span", null, "🆔 ID"), h("b", {on: {click: () => copy(p.id)}}, p.id + " 📋")),
+    h("div", {cls: "kv"}, h("span", null, "📱 Raqam"), h("b", {on: p.phone ? {click: () => copy(p.phone)} : null}, p.phone || "tasdiqlanmagan")),
+    h("div", {cls: "kv"}, h("span", null, "🤖 START"), h("b", null, p.started ? "ha ✅" : "yo'q")),
+    h("div", {cls: "kv"}, h("span", null, "👀 Oxirgi marta"), h("b", null, ago(p.seen)))));
+  if (p.owns.length) { body.append(sec("1f451", "Egasi bo'lgan guruhlar")); p.owns.forEach((g, i) => body.append(roomRow({title: g.title, members: g.members, kind: g.kind}, () => { closeSheet(); go("group", g.cid); }, i))); }
+  if (p.groups.length) { body.append(sec("1f4ac", "A'zo bo'lgan guruhlar")); p.groups.forEach((g, i) => body.append(h("div", {cls: "row glass"}, h("div", {cls: "t"}, h("b", null, g.title), h("span", null, "✉️ " + fmt(g.msgs) + " xabar" + (g.in ? "" : " · chiqib ketgan")))))); }
+  body.append(h("div", {cls: "btns"}, h("button", {cls: "btn pri", on: {click: () => openAccount(p)}}, "🔗 Akkauntni ochish"), p.started ? h("button", {cls: "btn ok", on: {click: () => writeTo(p)}}, "✉️ Xabar yozish") : h("button", {cls: "btn", disabled: true}, "START bosmagan")));
+}
+function writeTo(p) {
+  const ta = h("textarea", {placeholder: "Xabar matni... (<b>qalin</b>, <i>qiya</i> ishlatsa bo'ladi)", maxlength: 3500});
+  openSheet(h("div", {cls: "hname"}, "✉️ " + p.name + " ga xabar"), h("div", {cls: "hsub", style: "margin:4px 0 10px"}, "Bot «Bot egasidan xabar» deb yetkazadi."), ta,
+    h("button", {cls: "btn pri", style: "margin-top:10px", on: {click: (e) => { const t = ta.value.trim(); if (!t) return toast("Matn yozing", "bad"); e.target.disabled = true; api("send", {uid: p.id, text: t}).then(() => { toast("Yuborildi ✅", "good"); closeSheet(); }).catch(er => { e.target.disabled = false; toast(er.message, "bad"); }); }}}, "📤 Yuborish"));
+  setTimeout(() => ta.focus(), 350);
+}
+
+// ---- egasi: guruhlar
+VIEWS.rooms = function () {
+  const list = h("div", null, ...skel(5)), inp = h("input", {placeholder: "🔍 Guruh nomi, @nomi yoki ID", type: "search"});
+  let all = [], timer;
+  const draw = () => { const q = inp.value.trim().toLowerCase(); list.innerHTML = ""; const got = all.filter(r => !q || (r.title || "").toLowerCase().includes(q) || (r.username || "").toLowerCase().includes(q) || String(r.cid) === q); if (!got.length) list.append(empty("1f440", "Guruh topilmadi")); got.forEach((r, i) => list.append(roomRow(r, () => r.live ? go("group", r.main ? 0 : r.cid) : toast("Bot bu guruhdan chiqarilgan", "bad"), i))); };
+  inp.oninput = () => { clearTimeout(timer); timer = setTimeout(draw, 200); };
+  app.append(sec("1f4ac", "Guruh va kanallar"), h("div", {cls: "search"}, inp), list);
+  api("rooms").then(r => { all = r.items; draw(); }).catch(e => { list.innerHTML = ""; list.append(empty("26a0_fe0f", e.message)); });
+};
+
+// ---- guruh boshqaruvi
+let GTAB = "main";
+VIEWS.group = async function (cid) {
+  const wrap = h("div", null, ...skel(5)); app.append(wrap);
+  let g; try { g = await api("group", {cid}); } catch (e) { wrap.innerHTML = ""; wrap.append(empty("26a0_fe0f", e.message)); return; }
+  wrap.innerHTML = "";
+  const head = h("div", {cls: "hero g2"}, h("div", {cls: "ava", style: "background:rgba(255,255,255,.2)"}, g.kind === "channel" ? "📣" : "👥"),
+    h("div", {style: "min-width:0"}, h("div", {cls: "hname"}, g.title), h("div", {cls: "hsub"}, fmt(g.members) + " a'zo" + (g.username ? " · @" + g.username : "")),
+      g.main ? h("span", {cls: "chip gold"}, "⭐ Asosiy guruh") : null, g.vip ? h("span", {cls: "chip gold"}, "💎 VIP") : null, g.paused ? h("span", {cls: "chip red"}, "⏸ To'xtatilgan") : null, !g.strong ? h("span", {cls: "chip"}, "🌿 Oddiy panel") : h("span", {cls: "chip"}, "🧰 Kuchli panel"),
+      g.boss ? h("div", {cls: "hsub", style: "margin-top:6px"}, "👑 Egasi: ", h("a", {href: "#", style: "color:#fff;font-weight:800", on: {click: (e) => { e.preventDefault(); ME.owner ? openPerson(g.boss) : openAccount(g.boss); }}}, g.boss.name)) : null));
+  const tabs = [["main", "📊 Umumiy"], ["set", "⚙️ Sozlamalar"], ["full", "🎛 To'liq panel"], ["mem", "👥 A'zolar"], ["adm", "🛡 Adminlar"], ["log", "🧾 Harakatlar"], ["txt", "📝 Matnlar"]];
+  if (g.vipfeats) tabs.push(["vip", "💎 VIP"]);
+  if (ME.owner && !g.main) tabs.push(["own", "👑 Ega amallari"]);
+  if (g.kind === "channel") tabs.splice(2, 1);
+  if (!tabs.find(t => t[0] === GTAB)) GTAB = "main";
+  const tb = h("div", {cls: "tabs"}), body = h("div");
+  const show = () => { [...tb.children].forEach((b, i) => b.className = tabs[i][0] === GTAB ? "on" : ""); body.innerHTML = ""; GT[GTAB](body, g, cid); };
+  tabs.forEach(([k, t]) => tb.append(h("button", {on: {click: () => { GTAB = k; haptic(); show(); }}}, t)));
+  wrap.append(head, tb, body);
+  show();
+};
+const GT = {};
+GT.main = function (box, g, cid) {
+  const t = g.today, w = g.week;
+  box.append(sec("1f4c8", "Bugun"), h("div", {cls: "grid"}, tile("1f4ac", fmt(t.msg), "Xabar", null, 0), tile("1f44b", "+" + t.join + " / −" + t.left, "Kirdi / chiqdi", null, 1),
+    tile("1f9f9", fmt(t.del), "O'chirildi", null, 2), tile("26a0_fe0f", t.warn + " · " + t.mute + " · " + t.ban, "Ogohl · mute · ban", null, 3)));
+  const top = Math.max(1, ...g.days.map(x => x[1])), DN = ["Du", "Se", "Ch", "Pa", "Ju", "Sh", "Ya"];
+  box.append(sec("1f4ca", "7 kun: " + fmt(w.msg) + " xabar · " + fmt(g.active) + " faol"), h("div", {cls: "glass", style: "padding:10px 12px"}, h("div", {cls: "bars"},
+    g.days.map(([d, n], i) => h("div", {cls: n === top && n ? "top" : ""}, h("em", null, n ? fmt(n) : ""), h("i", {style: "height:" + Math.max(3, Math.round(90 * n / top)) + "px;animation-delay:" + i * 60 + "ms"}), DN[d])))));
+  box.append(sec("1f6a8", "Nazorat"), h("div", {cls: "grid3"},
+    [["⚠️", fmt(g.warned), "Ogohlantirilgan", "warn"], ["🔇", fmt(g.muted), "Jim qilingan", "muted"], ["⛔", fmt(g.black), "Qora ro'yxat", "black"]].map(([e, n, l, f], i) =>
+      h("button", {cls: "act glass", style: "--tc:" + TC[(i + 3) % TC.length], on: {click: () => { MEMF = f; GTAB = "mem"; render(); }}}, h("span", {cls: "e"}, e), h("b", {style: "font-size:20px"}, n), h("span", null, l)))));
+  box.append(sec("2699_fe0f", "Tezkor bo'limlar"), acts([["🛡", "Himoya", () => panel("p|guard", cid, g.title)], ["⚖️", "Jazolar", () => panel("p|pen", cid, g.title)], ["🚪", "Kirish", () => panel("p|doors", cid, g.title)],
+    ["🔥", "Aktivlik", () => panel("p|grow", cid, g.title)], ["🌙", "Tungi rejim", () => panel("p|night", cid, g.title)], ["🤬", "So'zlar", () => panel("p|words|word", cid, g.title)],
+    ["📣", "Avto post", () => panel("p|auto", cid, g.title)], ["💬", "Avto javob", () => panel("p|ans", cid, g.title)], ["🎁", "Konkurs", () => panel("p|gw", cid, g.title)],
+    ["🎮", "O'yinlar", () => panel("p|games", cid, g.title)], ["📌", "Majburiy a'zolik", () => panel("p|req", cid, g.title)], ["🩺", "Bot huquqlari", () => panel("p|health", cid, g.title)]]));
+  box.append(sec("1f514", "Oxirgi harakatlar"));
+  if (!g.log.length) box.append(empty("1f60a", "Hali hech narsa bo'lmagan"));
+  g.log.slice(0, 6).forEach(x => box.append(logRow(x)));
+  if (g.log.length > 6) box.append(h("button", {cls: "btn more", on: {click: () => { GTAB = "log"; render(); }}}, "Hammasini ko'rish"));
+};
+function logRow(x) { return h("div", {cls: "log"}, h("time", null, when(x.ts)), x.t); }
+GT.log = async function (box, g, cid) {
+  box.append(...skel(5));
+  try { const r = await api("log", {cid}); box.innerHTML = ""; if (!r.items.length) box.append(empty("1f60a", "Hali hech narsa bo'lmagan")); r.items.forEach(x => box.append(logRow(x))); }
+  catch (e) { box.innerHTML = ""; box.append(empty("26a0_fe0f", e.message)); }
+};
+const PARTSCR = ["guard", "pen", "doors", "grow", "shop", "vip", "home"];
+GT.set = function (box, g, cid) {
+  const inp = h("input", {placeholder: "🔍 Sozlamani qidirish", type: "search"});
+  const list = h("div");
+  const draw = () => {
+    const q = inp.value.trim().toLowerCase(); list.innerHTML = "";
+    g.settings.forEach((part, pi) => {
+      const items = part.items.filter(it => !q || (it.l + " " + (it.h || "")).toLowerCase().includes(q));
+      if (!items.length) return;
+      const ab = h("div", {cls: "ab"}), open = q || pi === 0;
+      const acc = h("div", {cls: "acc glass"}, h("div", {cls: "ah", on: {click: () => { ab.style.display = ab.style.display === "none" ? "block" : "none"; haptic(); }}}, part.t, h("span", null, items.length + " ta ›")), ab);
+      ab.style.display = open ? "block" : "none";
+      items.forEach(it => ab.append(setItem(it, cid)));
+      const scr = PARTSCR[pi];
+      if (scr) ab.append(h("button", {cls: "more2", on: {click: () => panel("p|" + scr, cid, g.title)}}, "🎛 To'liq sozlash: ro'yxatlar, vaqtlar, matnlar ›"));
+      list.append(acc);
+    });
+    if (!list.children.length) list.append(empty("1f440", "Bunday sozlama topilmadi"));
+  };
+  inp.oninput = draw;
+  box.append(h("div", {cls: "search"}, inp));
+  if (!g.strong) box.append(h("div", {cls: "warnbox"}, "🌿 Oddiy panel: jazolar va murakkab sozlamalarni bot egasi ochib beradi."));
+  box.append(list); draw();
+};
+async function save(cid, y, it, v, done) {
+  try { const r = await api("set", {cid, y, k: it.k, v}); it.v = r.v; toast("✅ " + (r.note || "Saqlandi"), "good"); done && done(true); }
+  catch (e) { toast(e.message, "bad"); done && done(false); }
+}
+const ICON = {off: "❌", del: "🗑", warn: "⚠️", mute: "🔇"}, ACTS = {off: "O'chiq", del: "Faqat o'chirish", warn: "Ogohlantirish", mute: "Mute"};
+function setItem(it, cid) {
+  const card = h("div", {cls: "set" + (it.lock ? " lock" : "")});
+  if (it.y === "b") {
+    const sw = h("button", {cls: "sw" + (it.v ? " on" : ""), "aria-label": it.l});
+    sw.onclick = () => { if (it.lock) return toast("🔒 Bu VIP funksiya. Bot egasidan so'rang", "bad"); const nv = it.v ? 0 : 1; sw.className = "sw" + (nv ? " on" : ""); haptic(); save(cid, "b", it, nv, ok => { if (!ok) sw.className = "sw" + (it.v ? " on" : ""); }); };
+    card.append(h("div", {cls: "hd"}, h("div", {cls: "lb"}, it.l, it.lock ? h("span", {cls: "badge"}, "🔒 VIP") : null), sw));
+  } else if (it.y === "f") {
+    card.append(h("div", {cls: "lb"}, it.l), h("div", {cls: "hn"}, it.h));
+    const seg = h("div", {cls: "seg"});
+    const paint = () => [...seg.children].forEach(b => b.className = (b.dataset.a === it.v ? "on" : "") + (b.dataset.a === "off" ? " off" : ""));
+    let opts = it.o.slice(); if (opts.indexOf(it.v) < 0) opts.push(it.v);
+    opts.forEach(a => seg.append(h("button", {"data-a": a, on: {click: () => { const old = it.v; it.v = a; paint(); haptic(); save(cid, "f", it, a, ok => { if (!ok) { it.v = old; paint(); } }); }}}, ICON[a] + " " + ACTS[a])));
+    paint(); card.append(seg);
+  } else {
+    const hint = h("div", {cls: "hn"}), inp = h("input", {type: "number", inputmode: "numeric", min: it.mn, max: it.mx, value: it.v}), pre = h("div", {cls: "pre"});
+    const step = it.mx <= 20 ? 1 : it.mx <= 600 ? 5 : 10;
+    let timer;
+    const paint = () => { hint.textContent = "Hozir: " + human(it.v, it.u) + " · " + it.mn + "–" + it.mx; inp.value = it.v; [...pre.children].forEach(b => b.className = +b.dataset.v === it.v ? "on" : ""); };
+    const set = (v) => { v = Math.max(it.mn, Math.min(it.mx, isNaN(v) ? it.v : v)); const old = it.v; it.v = v; paint(); clearTimeout(timer); timer = setTimeout(() => save(cid, "n", it, v, ok => { if (!ok) { it.v = old; paint(); } }), 600); };
+    (it.p || []).forEach(v => pre.append(h("button", {"data-v": v, on: {click: () => { haptic(); set(v); }}}, human(v, it.u))));
+    inp.onchange = () => set(parseInt(inp.value, 10));
+    card.append(h("div", {cls: "lb"}, it.l), hint, h("div", {cls: "num"}, h("button", {on: {click: () => { haptic(); set(it.v - step); }}}, "−"), inp, h("button", {on: {click: () => { haptic(); set(it.v + step); }}}, "+")), it.p && it.p.length ? pre : null);
+    paint();
+  }
+  return card;
+}
+GT.txt = function (box, g, cid) {
+  box.append(h("div", {cls: "hsub", style: "margin:0 4px 10px"}, "Bot guruhda yozadigan matnlar. {nik}, {guruh} kabi qavsdagilar o'zi almashadi."));
+  g.texts.forEach((t, i) => box.append(h("div", {cls: "row glass click", style: "animation:rise .3s both;animation-delay:" + i * 25 + "ms", on: {click: () => editText(t, cid)}},
+    h("div", {cls: "t"}, h("b", null, t.l), h("span", null, t.v.replace(/<[^>]+>/g, "").slice(0, 70))), t.own ? h("span", {cls: "chip green"}, "o'zim") : null, h("span", {cls: "go"}, "›"))));
+};
+function editText(t, cid) {
+  const ta = h("textarea", {maxlength: 3000}); ta.value = t.v.replace(/<br>/g, "\n");
+  const vars = (t.v.match(/\{[a-z_]+\}/g) || []).filter((x, i, a) => a.indexOf(x) === i);
+  const send = (v) => api("set", {cid, y: "t", k: t.k, v}).then(r => { t.v = r.v; t.own = r.own; toast("✅ Saqlandi", "good"); closeSheet(); render(); }).catch(e => toast(e.message, "bad"));
+  openSheet(h("div", {cls: "hname"}, t.l), vars.length ? h("div", {cls: "hsub", style: "margin:4px 0 8px"}, "O'zgaruvchilar: " + vars.join(" ")) : null, ta,
+    h("div", {cls: "btns"}, h("button", {cls: "btn", on: {click: () => send("")}}, "↩️ Standart"), h("button", {cls: "btn pri", on: {click: () => send(ta.value)}}, "💾 Saqlash")));
+}
+let MEMF = "all";
+GT.mem = function (box, g, cid) {
+  let f = MEMF, q = "", page = 0; MEMF = "all";
+  const list = h("div"), more = h("button", {cls: "btn more", style: "display:none"}, "Yana ko'rsatish"), count = h("div", {cls: "hsub", style: "margin:0 4px 8px"});
+  const inp = h("input", {placeholder: "🔍 Ism, @username yoki ID", type: "search"}); let timer;
+  inp.oninput = () => { clearTimeout(timer); timer = setTimeout(() => { q = inp.value.trim(); page = 0; load(true); }, 350); };
+  const chips = h("div", {cls: "chips"});
+  [["all", "Hammasi"], ["in", "Guruhda"], ["warn", "⚠️ Ogohlantirilgan"], ["muted", "🔇 Jim qilingan"], ["black", "⛔ Qora ro'yxat"]].forEach(([k, t]) => chips.append(h("button", {cls: k === f ? "on" : "", on: {click: (e) => { f = k; page = 0; [...chips.children].forEach(c => c.className = ""); e.target.className = "on"; haptic(); load(true); }}}, t)));
+  box.append(h("div", {cls: "search"}, inp), chips, count, list, more);
+  more.onclick = () => { page++; load(false); };
+  async function load(fresh) {
+    if (fresh) { list.innerHTML = ""; list.append(...skel(5)); }
+    try {
+      const r = await api("members", {cid, q, f, page});
+      if (fresh) list.innerHTML = "";
+      count.textContent = "Topildi: " + fmt(r.total) + " ta";
+      if (!r.items.length && fresh) list.append(empty("1f440", "Hech kim topilmadi"));
+      r.items.forEach((u, i) => list.append(personRow(u, () => openMember(u, cid), i, {cid, sub: "✉️ " + fmt(u.msgs) + (u.in ? "" : " · chiqqan"), badge: u.muted ? h("span", {cls: "chip red"}, "🔇") : u.warns ? h("span", {cls: "chip"}, "⚠️" + u.warns) : null})));
+      more.style.display = (page + 1) * 30 < r.total ? "flex" : "none";
+    } catch (e) { list.innerHTML = ""; list.append(empty("26a0_fe0f", e.message)); }
+  }
+  load(true);
+};
+async function openMember(u, cid) {
+  haptic();
+  const body = h("div", null, ...skel(3));
+  openSheet(h("div", {cls: "center"}, avatar(u, "xl", cid), h("div", {cls: "hname", style: "margin-top:10px"}, nameLink(u, cid)), h("div", {cls: "hsub"}, u.username ? "@" + u.username : "id " + u.id)), body);
+  let p; try { p = await api("user", {uid: u.id, cid}); } catch (e) { body.innerHTML = ""; body.append(empty("26a0_fe0f", e.message)); return; }
+  body.innerHTML = "";
+  const kv = h("div", {cls: "glass", style: "padding:4px 14px;margin-top:14px"},
+    h("div", {cls: "kv"}, h("span", null, "🆔 ID"), h("b", {on: {click: () => copy(p.id)}}, p.id + " 📋")),
+    p.phone !== undefined ? h("div", {cls: "kv"}, h("span", null, "📱 Raqam"), h("b", null, p.phone || "tasdiqlanmagan")) : null,
+    h("div", {cls: "kv"}, h("span", null, "🎖 Daraja"), h("b", null, p.level)),
+    h("div", {cls: "kv"}, h("span", null, "✉️ Xabarlar"), h("b", null, fmt(p.msgs) + " (7 kunda " + fmt(p.week) + ")")),
+    h("div", {cls: "kv"}, h("span", null, "⚠️ Ogohlantirish"), h("b", null, p.warns + "/" + p.wmax)),
+    h("div", {cls: "kv"}, h("span", null, "🔇 Holati"), h("b", null, p.black ? "⛔ qora ro'yxatda" : p.muted ? "jim, " + when(p.muted) + " gacha" : p.in ? "guruhda ✅" : "guruhda emas")),
+    p.pts !== null ? h("div", {cls: "kv"}, h("span", null, "💎 Ball"), h("b", null, fmt(p.pts))) : null,
+    h("div", {cls: "kv"}, h("span", null, "👥 Taklif qilgan"), h("b", null, fmt(p.inv))));
+  body.append(kv);
+  if (p.why.length) { body.append(sec("26a0_fe0f", "Ogohlantirish sabablari")); p.why.forEach(x => body.append(logRow({ts: x.ts, t: x.t}))); }
+  if (p.isboss) { body.append(h("div", {cls: "warnbox", style: "margin-top:12px"}, "👑 Bu guruh egasi: unga jazo berilmaydi.")); }
+  else {
+    body.append(sec("1f6a8", "Amallar"));
+    let mins = 60;
+    const mchips = h("div", {cls: "pre", style: "margin:0 0 8px"});
+    [[10, "10 daq"], [60, "1 soat"], [360, "6 soat"], [1440, "1 kun"], [10080, "7 kun"]].forEach(([m, t]) => mchips.append(h("button", {cls: m === mins ? "on" : "", on: {click: (e) => { mins = m; [...mchips.children].forEach(c => c.className = ""); e.target.className = "on"; haptic(); }}}, t)));
+    const doAct = (act, label, danger) => {
+      const run = () => api("act", {cid, uid: p.id, act, min: mins}).then(r => { toast(r.note, r.ok ? "good" : "bad"); if (r.ok) setTimeout(() => openMember(u, cid), 500); }).catch(e => toast(e.message, "bad"));
+      danger && tg.showConfirm ? tg.showConfirm(label + ": " + p.name + "?", ok => ok && run()) : run();
+    };
+    body.append(h("div", {cls: "hsub", style: "margin:0 4px 6px"}, "🔇 Jim qilish muddati:"), mchips, h("div", {cls: "btns"},
+      h("button", {cls: "btn warn", on: {click: () => doAct("warn", "Ogohlantirish")}}, "⚠️ Ogohlantirish"),
+      p.muted ? h("button", {cls: "btn ok", on: {click: () => doAct("unmute")}}, "🔊 Ovozini ochish") : h("button", {cls: "btn", on: {click: () => doAct("mute")}}, "🔇 Jim qilish"),
+      p.warns ? h("button", {cls: "btn", on: {click: () => doAct("unwarn")}}, "♻️ Ogohl. olish") : null,
+      p.in ? h("button", {cls: "btn no", on: {click: () => doAct("ban", "Ban qilinsinmi", true)}}, "🚫 Ban") : h("button", {cls: "btn ok", on: {click: () => doAct("unban")}}, "✅ Bandan olish"),
+      p.black ? null : h("button", {cls: "btn no", on: {click: () => doAct("qora", "Qora ro'yxatga kiritilsinmi", true)}}, "⛔ Qora ro'yxat")));
+  }
+  body.append(h("div", {cls: "btns"}, h("button", {cls: "btn pri", on: {click: () => openAccount(p, cid)}}, "🔗 Akkauntni ochish"), ME.owner && p.started ? h("button", {cls: "btn ok", on: {click: () => writeTo(p)}}, "✉️ Xabar yozish") : null));
+}
+GT.full = function (box, g, cid) {
+  box.append(h("div", {cls: "hsub", style: "margin:0 4px 10px"}, "Botdagi tugmali panelning o'zi: har bir tugma shu yerda ham ishlaydi."));
+  const inner = h("div"); box.append(inner);
+  const hist = [];
+  const nav = (d) => { hist.push(d); bridgeInto(inner, cid, d, {nav, onClose: () => { hist.length = 0; nav("p|home"); }}); };
+  nav("p|home");
+};
+GT.own = function (box, g, cid) {
+  const inner = h("div"); box.append(inner);
+  const nav = (d) => bridgeInto(inner, null, d, {nav});
+  nav("own|room|" + g.realcid);
+};
+GT.adm = async function (box, g, cid) {
+  box.append(...skel(4));
+  let r; try { r = await api("admins", {cid}); } catch (e) { box.innerHTML = ""; box.append(empty("26a0_fe0f", e.message)); return; }
+  box.innerHTML = "";
+  const bad = r.bot_rights.filter(x => !x.ok);
+  box.append(sec("1f916", "Botning huquqlari"), bad.length ? h("div", {cls: "warnbox"}, "❗ Botga yetishmayapti: " + bad.map(x => x.l + " (" + x.why + ")").join(", ")) : h("div", {cls: "okbox"}, "✅ Botda kerakli hamma huquq bor"),
+    h("div", {cls: "rights", style: "margin:-2px 0 6px"}, r.bot_rights.map(x => h("span", {cls: "rt " + (x.ok ? "on" : "no")}, (x.ok ? "✅ " : "❌ ") + x.l))));
+  if (!r.can_promote && r.isboss) box.append(h("div", {cls: "hsub", style: "margin:4px 4px 0"}, "💡 Adminlarning Telegram huquqlarini shu yerdan o'zgartirish uchun botga «Admin tayinlash» huquqini bering."));
+  if (r.isboss) {
+    box.append(sec("1f512", "Botga buyruq berish"));
+    [["adm_ban", "👮 Ban va mute huquqi bor hamma admin botga buyruq bera oladi", r.adm_ban], ["pros_on", "👑 Pro-adminlar ishlasin", r.pros_on], ["watch_on", "👁 Adminlar kimnidir ban qilsa, menga xabar kelsin", r.watch_on]].forEach(([k, l, v]) => {
+      const sw = h("button", {cls: "sw" + (v ? " on" : "")});
+      sw.onclick = () => { const it = {k, v: v ? 1 : 0}; const nv = it.v ? 0 : 1; sw.className = "sw" + (nv ? " on" : ""); save(cid, "b", it, nv, ok => { if (ok) v = nv; else sw.className = "sw" + (v ? " on" : ""); }); };
+      box.append(h("div", {cls: "set glass"}, h("div", {cls: "hd"}, h("div", {cls: "lb", style: "font-weight:700"}, l), sw)));
+    });
+  }
+  box.append(sec("1f451", "Adminlar (" + r.admins.length + ")"));
+  r.admins.forEach((a, i) => box.append(adminCard(a, r, cid, i)));
+  box.append(h("div", {cls: "hsub", style: "margin:8px 4px"}, "🟢 yashil: huquq bor. Telegram huquqini bosib o'zgartirasiz (bot o'zi admin qilgan odamlarda ishlaydi). 👑 Bot huquqlari: bot buyruqlari (/ban, /mute) kimga ochiq."));
+};
+function adminCard(a, r, cid, i) {
+  const card = h("div", {cls: "set glass", style: "animation-delay:" + i * 30 + "ms"});
+  const draw = () => {
+    card.innerHTML = "";
+    card.append(h("div", {cls: "hd"}, h("div", {style: "display:flex;gap:10px;align-items:center;min-width:0"}, avatar(a, "sm", cid),
+      h("div", {style: "min-width:0"}, h("div", {cls: "lb"}, nameLink(a, cid)), h("div", {cls: "hn"}, [a.username ? "@" + a.username : "id " + a.id, a.title].filter(Boolean).join(" · ")))),
+      a.owner ? h("span", {cls: "chip gold"}, "👑 Yaratuvchi") : a.bot ? h("span", {cls: "chip"}, "🤖 Bot") : h("span", {cls: "chip blue"}, "🛡 Admin")));
+    if (!a.owner) {
+      card.append(h("div", {cls: "hn", style: "margin-top:10px;font-weight:700"}, "Telegram huquqlari:"),
+        h("div", {cls: "rights"}, r.names.map(([k, l]) => h("span", {cls: "rt " + (a.tg[k] ? "on" : "no") + (a.edit && r.isboss ? " ed" : ""), on: a.edit && r.isboss ? {click: () => {
+          haptic(); api("admin_set", {cid, uid: a.id, key: k}).then(x => { a.tg[k] = !a.tg[k]; toast("✅ " + x.note, "good"); draw(); }).catch(e => toast(e.message, "bad")); }} : null}, (a.tg[k] ? "✅ " : "▫️ ") + l))));
+    }
+    if (!a.bot && !a.owner && r.isboss) {
+      card.append(h("div", {cls: "hn", style: "margin-top:10px;font-weight:700"}, a.boss ? "👑 Bot huquqlari: hammasi (guruh egasi)" : "👑 Bot huquqlari:"));
+      if (!a.boss) card.append(h("div", {cls: "rights"}, r.pro_names.map(([k, l]) => { const on = a.pro && a.pro.indexOf(k) >= 0; return h("span", {cls: "rt ed " + (on ? "on" : "no"), on: {click: () => {
+        haptic(); api("pro_set", {cid, uid: a.id, key: k}).then(x => { a.pro = x.pro; toast("✅ " + x.note, "good"); draw(); }).catch(e => toast(e.message, "bad")); }}}, (on ? "✅ " : "▫️ ") + l); })));
+      const row = h("div", {cls: "btns"});
+      if (a.pro) row.append(h("button", {cls: "btn", on: {click: () => api("pro_set", {cid, uid: a.id, what: "del"}).then(x => { a.pro = null; toast(x.note, "good"); draw(); }).catch(e => toast(e.message, "bad"))}}, "🧹 Bot huquqlarini olish"));
+      if (a.edit) row.append(h("button", {cls: "btn no", on: {click: () => tg.showConfirm("Adminlikdan olinsinmi: " + a.name + "?", ok => ok && api("admin_set", {cid, uid: a.id, what: "del"}).then(x => { toast(x.note, "good"); render(); }).catch(e => toast(e.message, "bad")))}}, "⬇️ Adminlikdan olish"));
+      if (row.children.length) card.append(row);
+    }
+  };
+  draw(); return card;
+}
+GT.vip = function (box, g, cid) {
+  let hours = 720;
+  const fl = g.flags;
+  box.append(sec("1f48e", "VIP muddati"));
+  const pre = h("div", {cls: "pre", style: "margin-bottom:10px"});
+  [[24, "1 kun"], [168, "7 kun"], [720, "30 kun"], [2160, "90 kun"], [8760, "1 yil"]].forEach(([v, t]) => pre.append(h("button", {cls: v === hours ? "on" : "", on: {click: (e) => { hours = v; [...pre.children].forEach(c => c.className = ""); e.target.className = "on"; haptic(); }}}, t)));
+  const vip = (k) => api("vip", {cid, k, hours}).then(r => { toast(r.note, "good"); render(); }).catch(e => toast(e.message, "bad"));
+  box.append(pre, h("div", {cls: "btns"}, h("button", {cls: "btn pri", on: {click: () => vip("all")}}, "🚀 Hammasini yoqish"), h("button", {cls: "btn no", on: {click: () => tg.showConfirm ? tg.showConfirm("Hamma VIP uzilsinmi?", ok => ok && vip("off")) : vip("off")}}, "⏹ Hammasini uzish")));
+  if (fl.until) box.append(h("div", {cls: "warnbox", style: "margin-top:10px"}, "💎 To'liq VIP: " + when(fl.until) + " gacha"));
+  box.append(sec("2728", "Funksiyalar (bosing: yoqiladi yoki o'chadi)"));
+  g.vipfeats.forEach(f => {
+    const on = f.till || fl.until;
+    box.append(h("div", {cls: "set glass"}, h("div", {cls: "hd"}, h("div", null, h("div", {cls: "lb"}, f.l), h("div", {cls: "hn"}, f.till ? "✅ " + when(f.till) + " gacha" : fl.until ? "✅ to'liq VIP ichida" : f.h)),
+      h("button", {cls: "sw" + (on ? " on" : ""), on: {click: () => fl.until ? toast("To'liq VIP yoqilgan: avval hammasini uzing", "bad") : vip(f.k)}}))));
+  });
+  box.append(sec("2699_fe0f", "Guruh holati"));
+  [["adv", "🧰 Egasiga kuchli panel", "Hamma sozlama ochiladi"], ["paused", "⏸ Botni to'xtatib turish", "Guruhda hech narsa qilmaydi"], ["keep", "🔐 Shaxsiy rejimda ham ishlasin", ""], ["kids", "🔞 18 yoshgacha guruh", "Tanishuv va kattalar uchun narsalar chiqmaydi"]].forEach(([k, l, hn]) => {
+    const sw = h("button", {cls: "sw" + (fl[k] ? " on" : "")});
+    sw.onclick = () => api("room_set", {cid, key: k}).then(r => { Object.assign(fl, r.flags); sw.className = "sw" + (fl[k] ? " on" : ""); toast("✅ Saqlandi", "good"); }).catch(e => toast(e.message, "bad"));
+    box.append(h("div", {cls: "set glass"}, h("div", {cls: "hd"}, h("div", null, h("div", {cls: "lb"}, l), hn ? h("div", {cls: "hn"}, hn) : null), sw)));
+  });
+};
+
+// ---- ishga tushish
+async function reload() {
+  const r = await api("me"); ME = r; render();
+}
+(async function start() {
+  const ltx = document.getElementById("ltx");
+  if (!tg || !tg.initData) {
+    document.getElementById("splash").innerHTML = "";
+    document.getElementById("splash").append(ani("1f916", 80), h("div", {cls: "brand"}, "MULTI-BOT"), h("div", {cls: "loadtx", style: "text-align:center;padding:0 30px"}, "Bu panel Telegram ichida ochiladi. Botga kirib, menyudagi «Panel» tugmasini bosing."),
+      BOT ? h("a", {cls: "btn pri", style: "width:auto;padding:12px 22px", href: "https://t.me/" + BOT}, "🤖 Botni ochish") : null);
+    return;
+  }
+  try {
+    const t0 = Date.now();
+    ME = await api("me");
+    if (/^__/.test(BOT) || !BOT) BOT = ME.bot;
+    await new Promise(r => setTimeout(r, Math.max(0, 900 - (Date.now() - t0))));   // yuklanish chiroyli ko'rinib o'tsin
+    const start = Q.get("cid");
+    if (start !== null && ME.manage.some(r => String(r.cid) === start)) { VIEW = "group"; CUR = +start; STACK = [[ME.owner ? "rooms" : "manage", null]]; }
+    else VIEW = ME.owner ? "home" : "profile";
+    render();
+    document.getElementById("splash").classList.add("out");
+  } catch (e) {
+    ltx.textContent = "❌ " + e.message;
+    document.querySelector(".dots").remove();
+    document.getElementById("splash").append(h("button", {cls: "btn pri", style: "width:auto;padding:12px 22px", on: {click: () => location.reload()}}, "🔄 Qayta urinish"));
+  }
+})();
 </script></body></html>
