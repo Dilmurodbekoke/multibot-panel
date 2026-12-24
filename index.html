@@ -159,6 +159,7 @@ textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(109,123,255,.25
 .ani{display:inline-grid;place-items:center;vertical-align:middle}
 .adbar{display:flex;align-items:center;gap:10px;padding:9px 12px;margin:0 0 12px;border-radius:14px;background:linear-gradient(90deg,rgba(245,158,11,.18),rgba(236,72,153,.16));border:1px solid rgba(245,158,11,.35);font-size:13px;font-weight:700;cursor:pointer;animation:rise .4s both}
 .adbar .e{font-size:18px}.adbar .t{flex:1;min-width:0;line-height:1.3}.adbar small{display:block;font-size:10.5px;opacity:.6;font-weight:600;letter-spacing:.3px}.adbar .x{border:0;background:none;color:inherit;opacity:.55;font-size:16px;padding:2px 4px}
+.plink{color:#6366f1;font-weight:700;text-decoration:none}.pid{opacity:.55;font-size:11.5px}
 .infob{padding:12px 14px;border-radius:15px;background:rgba(99,102,241,.12);color:var(--text);font-size:13px;line-height:1.45;margin-bottom:10px}
 .plan{padding:12px 14px;margin-bottom:8px}.plan .w{font-size:12px;font-weight:800;color:#6366f1}.plan .x{margin-top:4px;font-size:13.5px;white-space:pre-wrap;word-break:break-word}
 input[type=datetime-local]{width:100%;padding:12px;border-radius:14px;border:1px solid rgba(127,127,127,.25);background:var(--card);color:var(--text);font:inherit;margin:8px 0;box-sizing:border-box}
@@ -714,7 +715,19 @@ GT.main = function (box, g, cid) {
   g.log.slice(0, 6).forEach(x => box.append(logRow(x)));
   if (g.log.length > 6) box.append(h("button", {cls: "btn more", on: {click: () => { GTAB = "log"; render(); }}}, "Hammasini ko'rish"));
 };
-function logRow(x) { return h("div", {cls: "log"}, h("time", null, when(x.ts)), x.t); }
+function logRow(x) { return h("div", {cls: "log"}, h("time", null, when(x.ts)), ...peopleText(x.t)); }
+function peopleText(t) {    // «Ism (@nom) [ID]» — ism bosilsa o'sha odamning akkaunti ochiladi
+  const out = [], re = /([^·:,\n]+?)(?: \(@(\w{4,32})\))? \[(\d{5,15})\]/g; let last = 0, m;
+  while ((m = re.exec(t))) {
+    const lead = m[1].match(/^\s*/)[0], name = m[1].slice(lead.length);
+    if (m.index + lead.length > last) out.push(t.slice(last, m.index + lead.length));
+    const u = {id: +m[3], name, username: m[2] || ""};
+    out.push(h("a", {href: "#", cls: "plink", on: {click: (e) => { e.preventDefault(); ME.owner ? openPerson(u) : openAccount(u); }}}, name + (u.username ? " @" + u.username : "")), " ", h("span", {cls: "pid"}, "[" + m[3] + "]"));
+    last = re.lastIndex;
+  }
+  out.push(t.slice(last));
+  return out;
+}
 GT.log = async function (box, g, cid) {
   box.append(...skel(5));
   try { const r = await api("log", {cid}); box.innerHTML = ""; if (!r.items.length) box.append(empty("1f60a", "Hali hech narsa bo'lmagan")); r.items.forEach(x => box.append(logRow(x))); }
