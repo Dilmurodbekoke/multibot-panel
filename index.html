@@ -254,6 +254,7 @@ html.light .rip{background:rgba(99,102,241,.28)}
 const tg = window.Telegram && Telegram.WebApp;
 const Q = new URLSearchParams(location.search);
 let API = (Q.get("api") || location.origin).replace(/\/$/, "");
+const INIT = (window.Telegram && Telegram.WebApp && Telegram.WebApp.initData) || Q.get("tgd") || "";   // tgd: pinggy sahifasidan o'tib kelganda ham kim ekaningiz yo'qolmasin
 let BOT = "__BOT__";
 const ONGH = /\.github\.io$/.test(location.hostname);      // sahifa GitHub'da: botning hozirgi manzili api.json da (tunnel manzili o'zgarib turadi)
 async function findApi(force) {
@@ -331,10 +332,27 @@ const haptic = (k) => { if (localStorage.getItem("ui_haptic") === "0") return; t
 let tt;
 function toast(msg, kind) { const t = document.getElementById("toast"); t.textContent = msg; t.className = "toast on " + (kind || ""); clearTimeout(tt); tt = setTimeout(() => t.className = "toast " + (kind || ""), 2400); haptic(kind === "bad" ? "bad" : kind === "good" ? "ok" : ""); }
 const NETDOWN = "Bot bilan aloqa yo'q. Bot yoqilganini tekshirib, qayta urinib ko'ring";
+const PAGE_VER = "10.17";
+// Ikki xil so'rov:
+//  «oddiy» — text/plain, qo'shimcha sarlavhasiz: brauzer oldindan ruxsat so'ramaydi (OPTIONS yo'q), eng tez;
+//  «belgili» — X-Pinggy-No-Screen sarlavhasi bilan: pinggy'ning «ehtiyot bo'ling» sahifasidan o'tadi, lekin oldin OPTIONS ketadi.
+// Pinggy manzilida avval belgili, boshqalarida avval oddiy; ishlamasa ikkinchisi sinab ko'riladi va ishlagani eslab qolinadi.
+const MODE = {};
+const isPinggy = (u) => /pinggy/i.test(u || "");
+function modeOf(u) { return MODE[u] || (isPinggy(u) ? "hdr" : "plain"); }
+function hdrs(m) { return m === "hdr" ? {"Content-Type": "application/json", "X-Pinggy-No-Screen": "1"} : {"Content-Type": "text/plain;charset=UTF-8"}; }
+const looksJson = (r) => /json/i.test(r.headers.get("Content-Type") || "");
 async function api(name, body, again) {
   let r;
-  try { r = await fetch(API + "/api/" + name, {method: "POST", headers: {"Content-Type": "application/json", "X-Pinggy-No-Screen": "1"}, body: JSON.stringify(Object.assign({init: tg ? tg.initData : ""}, body || {}))}); }
-  catch (e) {                                            // manzil o'lgan (tekin tunnel almashgan): yangisini topib, bir marta qayta urinamiz
+  const base = API, data = JSON.stringify(Object.assign({init: INIT}, body || {}));
+  const send = (m) => fetch(base + "/api/" + name, {method: "POST", headers: hdrs(m), body: data});
+  const m1 = modeOf(base), m2 = m1 === "hdr" ? "plain" : "hdr";
+  try { r = await send(m1); if (!looksJson(r)) throw new Error("html"); }     // tunnelning o'z sahifasi (JSON emas) ham ishlamadi deb olinadi
+  catch (e0) {
+    r = null;
+    try { const r2 = await send(m2); if (looksJson(r2)) { r = r2; MODE[base] = m2; } } catch (e1) {}
+  }
+  if (!r) {                                              // manzil o'lgan (tekin tunnel almashgan): yangisini topib, bir marta qayta urinamiz
     if (again) throw new Error(NETDOWN);
     const old = API;
     await findApi(true);
@@ -1114,9 +1132,9 @@ function musPlay2(a) { a.play().then(musDraw).catch(() => { const once = () => {
 function musLoad(i) {                                // qo'shiq fetch bilan olinadi: tekin tunnelning ogohlantirish sahifasi pleerga tushib qolmasin
   MUS.i = (i + MUS.list.length) % MUS.list.length; MUS.a.loop = MUS.mode === "one";
   const id = MUS.list[MUS.i].id, n = ++MUS.n;
-  MUS.ready = fetch(API + "/song/" + id, {headers: {"X-Pinggy-No-Screen": "1"}}).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+  MUS.ready = fetch(API + "/song/" + id, modeOf(API) === "hdr" ? {headers: {"X-Pinggy-No-Screen": "1"}} : {}).then(r => { if (!r.ok || /html/i.test(r.headers.get("Content-Type") || "")) throw new Error(r.status); return r.blob(); })
     .then(b => { if (n !== MUS.n) return; if (MUS.url) URL.revokeObjectURL(MUS.url); MUS.url = URL.createObjectURL(b); MUS.a.src = MUS.url; })
-    .catch(() => { if (n === MUS.n && MUS.list.length > 1) setTimeout(musNext, 1500); });
+    .catch(() => { if (n === MUS.n) MUS.a.src = API + "/song/" + id; });      // eski bot yoki boshqa xato: to'g'ridan-to'g'ri
 }
 function musNext() { if (MUS.mode === "shuffle" && MUS.list.length > 1) { let j; do { j = Math.floor(Math.random() * MUS.list.length); } while (j === MUS.i); musLoad(j); } else musLoad(MUS.i + 1); musPlay(); }
 function musDraw() {
@@ -1169,7 +1187,7 @@ async function reload() {
 }
 (async function start() {
   const ltx = document.getElementById("ltx");
-  if (!tg || !tg.initData) {
+  if (!INIT) {
     document.getElementById("splash").innerHTML = "";
     document.getElementById("splash").append(ani("1f916", 80), h("div", {cls: "brand"}, "MULTI-BOT"), h("div", {cls: "loadtx", style: "text-align:center;padding:0 30px"}, "Bu panel Telegram ichida ochiladi. Botga kirib, menyudagi «Panel» tugmasini bosing."),
       BOT ? h("a", {cls: "btn pri", style: "width:auto;padding:12px 22px", href: "https://t.me/" + BOT}, "🤖 Botni ochish") : null);
@@ -1186,6 +1204,10 @@ async function reload() {
     if (start !== null && ME.manage.some(r => String(r.cid) === start)) { VIEW = "group"; CUR = +start; STACK = [[ME.owner ? "rooms" : "manage", null]]; }
     else VIEW = ME.owner ? "home" : "profile";
     applyTheme(); applySnow(); userBtn();
+    const vnum = (v) => (v || "0").split(".").map(Number), older = (a, b) => { const x = vnum(a), y = vnum(b); return x[0] < y[0] || (x[0] === y[0] && (x[1] || 0) < (y[1] || 0)); };
+    if (ME.owner && (!ME.ver || older(ME.ver, PAGE_VER))) setTimeout(() => openSheet(h("div", {cls: "center", style: "font-size:46px"}, "⚠️"), h("div", {cls: "hname center"}, "Bot fayli eski versiyada ishlayapti"),
+      h("div", {cls: "hsub center", style: "margin:6px 0 14px"}, "Telefonda " + (ME.ver ? ME.ver : "10.13 yoki undan eski") + " versiya ishlayapti, panel esa " + PAGE_VER + ". Pydroid'da yangi multi_bot_pro.py faylini ochib, ▶ bilan ishga tushiring. Birinchi qatorda «versiya " + PAGE_VER + "» chiqishi kerak."),
+      h("button", {cls: "btn pri", on: {click: () => closeSheet()}}, "Tushundim")), 900);
     render();
     document.getElementById("splash").classList.add("out");
     musicInit();
@@ -1194,9 +1216,17 @@ async function reload() {
         h("div", {cls: "hsub center", style: "margin:6px 0 14px"}, "Do'stona suhbat, o'yinlar, musiqa va yangi tanishlar. Bir bosishda qo'shiling!"),
         h("button", {cls: "btn pri", on: {click: () => { closeSheet(); openUrl(ME.our); }}}, "✅ Guruhga qo'shilish"), h("button", {cls: "btn", style: "margin-top:8px", on: {click: () => closeSheet()}}, "Keyinroq")); }, 1200);
   } catch (e) {
+    const sp = document.getElementById("splash"), dots = document.querySelector(".dots");
+    if (dots) dots.remove();
+    if (ONGH && isPinggy(API)) {                          // bot pinggy tekin manzilida: GitHub'dagi sahifadan unga ulanib bo'lmaydi (pinggy o'z ogohlantirish sahifasini beradi).
+      ltx.textContent = "Bot hozir pinggy tekin manzilida ishlayapti. Panelni o'sha manzilning o'zida ochamiz: keyingi sahifada «Continue» (Davom etish) tugmasini bir marta bosing.";
+      const go = API + "/?api=" + encodeURIComponent(API) + "&tgd=" + encodeURIComponent(INIT) + (Q.get("cid") ? "&cid=" + encodeURIComponent(Q.get("cid")) : "") + location.hash;
+      sp.append(h("button", {cls: "btn pri", style: "width:auto;padding:12px 22px", on: {click: () => { location.href = go; }}}, "➡️ Panelni ochish"),
+        h("button", {cls: "btn", style: "width:auto;padding:10px 20px;margin-top:8px", on: {click: () => location.reload()}}, "🔄 Qayta urinish"));
+      return;
+    }
     ltx.textContent = "❌ " + e.message;
-    document.querySelector(".dots").remove();
-    document.getElementById("splash").append(h("button", {cls: "btn pri", style: "width:auto;padding:12px 22px", on: {click: () => location.reload()}}, "🔄 Qayta urinish"));
+    sp.append(h("button", {cls: "btn pri", style: "width:auto;padding:12px 22px", on: {click: () => location.reload()}}, "🔄 Qayta urinish"));
   }
 })();
 </script></body></html>
