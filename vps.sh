@@ -12,6 +12,11 @@ if ! command -v apt-get >/dev/null; then echo "❌ Bu server Ubuntu/Debian emas.
 PYV=$(python3 -c 'import sys; print(sys.version_info[0]*100+sys.version_info[1])' 2>/dev/null || echo 0)
 if [ "$PYV" -lt 309 ]; then echo "❌ Python juda eski (kamida 3.9 kerak). Serverni Ubuntu 24.04 yoki 22.04 bilan qayta o'rnating."; exit 1; fi
 echo "⏳ 1/5 Tizim yangilanmoqda..."
+timedatectl set-timezone Asia/Tashkent >/dev/null 2>&1 || true   # log vaqtlari O'zbekiston vaqtida
+# Kichik serverlarda (1 GB RAM) o'rnatish xotira yetmay to'xtab qolmasin: 1 GB zaxira xotira (swap)
+if [ "$(swapon --show | wc -l)" = "0" ] && [ "$(awk '/MemTotal/ {print $2}' /proc/meminfo)" -lt 1600000 ]; then
+  (fallocate -l 1G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=1024) >/dev/null 2>&1 && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile && echo "/swapfile none swap sw 0 0" >> /etc/fstab || true
+fi
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -y >/dev/null
 apt-get install -y python3-venv python3-pip curl ufw debian-keyring debian-archive-keyring apt-transport-https gnupg >/dev/null
@@ -70,8 +75,16 @@ echo "🌐 Web panel API manzili: https://$DOMAIN"
 echo "ℹ️  Agar provayder panelida «Firewall / Security group» bo'lsa, u yerda ham 80 va 443 portlarni oching."
 if [ -f /root/multibot/multi_bot_pro.py ]; then
   systemctl restart multibot
-  echo "🤖 Bot ishga tushirildi. Holati: systemctl status multibot --no-pager"
+  echo "🤖 Bot ishga tushirildi. Tekshirilmoqda..."
+  for i in $(seq 1 20); do sleep 3; curl -fsS --max-time 5 "https://$DOMAIN/ping" >/dev/null 2>&1 && break; done
+  if curl -fsS --max-time 5 "https://$DOMAIN/ping" >/dev/null 2>&1; then
+    echo "✅ Web panel ishlayapti: https://$DOMAIN"
+  else
+    echo "⚠️  https://$DOMAIN hali javob bermadi. 1-2 daqiqa kuting. Bo'lmasa: provayder panelida 80 va 443 portlarni oching,"
+    echo "   keyin: systemctl restart caddy multibot   (log: journalctl -u multibot -n 50 --no-pager)"
+  fi
+  echo "📱 BotFather → /mybots → botingiz → Bot Settings → Configure Mini App → Edit Mini App URL:  https://$DOMAIN/"
 else
-  echo "📂 Endi multi_bot_pro.py faylini (va bo'lsa tiklash.zip ni) /root/multibot/ papkasiga yuklang,"
+  echo "📂 Endi multi_bot_pro.py faylini (va bo'lsa tiklash.zip yoki multibot.db ni) /root/multibot/ papkasiga yuklang,"
   echo "   keyin shu buyruqni yozing:  systemctl restart multibot"
 fi
