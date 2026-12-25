@@ -320,7 +320,7 @@ function toast(msg, kind) { const t = document.getElementById("toast"); t.textCo
 const NETDOWN = "Bot bilan aloqa yo'q. Bot yoqilganini tekshirib, qayta urinib ko'ring";
 async function api(name, body, again) {
   let r;
-  try { r = await fetch(API + "/api/" + name, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.assign({init: tg ? tg.initData : ""}, body || {}))}); }
+  try { r = await fetch(API + "/api/" + name, {method: "POST", headers: {"Content-Type": "application/json", "X-Pinggy-No-Screen": "1"}, body: JSON.stringify(Object.assign({init: tg ? tg.initData : ""}, body || {}))}); }
   catch (e) {                                            // manzil o'lgan (tekin tunnel almashgan): yangisini topib, bir marta qayta urinamiz
     if (again) throw new Error(NETDOWN);
     const old = API;
@@ -1089,9 +1089,16 @@ function settingsSheet() {
 }
 
 // ---- musiqa: panel ochilganda bot egasi tanlagan qo'shiqlar chaladi, tepada to'xtatish va ovozsiz qilish tugmasi
-const MUS = {a: null, list: [], i: 0, mode: "order", pill: null};
-function musPlay() { const a = MUS.a; localStorage.removeItem("wm_off"); a.play().then(musDraw).catch(() => { const once = () => { document.removeEventListener("pointerdown", once, true); if (localStorage.getItem("wm_off") !== "1") a.play().then(musDraw).catch(() => {}); }; document.addEventListener("pointerdown", once, true); }); }
-function musLoad(i) { MUS.i = (i + MUS.list.length) % MUS.list.length; MUS.a.src = API + "/song/" + MUS.list[MUS.i].id; MUS.a.loop = MUS.mode === "one"; }
+const MUS = {a: null, list: [], i: 0, mode: "order", pill: null, n: 0, url: "", ready: Promise.resolve()};
+function musPlay() { const a = MUS.a; localStorage.removeItem("wm_off"); MUS.ready.then(() => musPlay2(a)); }
+function musPlay2(a) { a.play().then(musDraw).catch(() => { const once = () => { document.removeEventListener("pointerdown", once, true); if (localStorage.getItem("wm_off") !== "1") a.play().then(musDraw).catch(() => {}); }; document.addEventListener("pointerdown", once, true); }); }
+function musLoad(i) {                                // qo'shiq fetch bilan olinadi: tekin tunnelning ogohlantirish sahifasi pleerga tushib qolmasin
+  MUS.i = (i + MUS.list.length) % MUS.list.length; MUS.a.loop = MUS.mode === "one";
+  const id = MUS.list[MUS.i].id, n = ++MUS.n;
+  MUS.ready = fetch(API + "/song/" + id, {headers: {"X-Pinggy-No-Screen": "1"}}).then(r => { if (!r.ok) throw new Error(r.status); return r.blob(); })
+    .then(b => { if (n !== MUS.n) return; if (MUS.url) URL.revokeObjectURL(MUS.url); MUS.url = URL.createObjectURL(b); MUS.a.src = MUS.url; })
+    .catch(() => { if (n === MUS.n && MUS.list.length > 1) setTimeout(musNext, 1500); });
+}
 function musNext() { if (MUS.mode === "shuffle" && MUS.list.length > 1) { let j; do { j = Math.floor(Math.random() * MUS.list.length); } while (j === MUS.i); musLoad(j); } else musLoad(MUS.i + 1); musPlay(); }
 function musDraw() {
   const a = MUS.a, p = MUS.pill; if (!p) return;
