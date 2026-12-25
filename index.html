@@ -332,12 +332,13 @@ const haptic = (k) => { if (localStorage.getItem("ui_haptic") === "0") return; t
 let tt;
 function toast(msg, kind) { const t = document.getElementById("toast"); t.textContent = msg; t.className = "toast on " + (kind || ""); clearTimeout(tt); tt = setTimeout(() => t.className = "toast " + (kind || ""), 2400); haptic(kind === "bad" ? "bad" : kind === "good" ? "ok" : ""); }
 const NETDOWN = "Bot bilan aloqa yo'q. Bot yoqilganini tekshirib, qayta urinib ko'ring";
-const PAGE_VER = "10.17";
+const PAGE_VER = "10.18";
 // Ikki xil so'rov:
 //  «oddiy» — text/plain, qo'shimcha sarlavhasiz: brauzer oldindan ruxsat so'ramaydi (OPTIONS yo'q), eng tez;
 //  «belgili» — X-Pinggy-No-Screen sarlavhasi bilan: pinggy'ning «ehtiyot bo'ling» sahifasidan o'tadi, lekin oldin OPTIONS ketadi.
 // Pinggy manzilida avval belgili, boshqalarida avval oddiy; ishlamasa ikkinchisi sinab ko'riladi va ishlagani eslab qolinadi.
 const MODE = {};
+let LASTERR = "";
 const isPinggy = (u) => /pinggy/i.test(u || "");
 function modeOf(u) { return MODE[u] || (isPinggy(u) ? "hdr" : "plain"); }
 function hdrs(m) { return m === "hdr" ? {"Content-Type": "application/json", "X-Pinggy-No-Screen": "1"} : {"Content-Type": "text/plain;charset=UTF-8"}; }
@@ -345,7 +346,12 @@ const looksJson = (r) => /json/i.test(r.headers.get("Content-Type") || "");
 async function api(name, body, again) {
   let r;
   const base = API, data = JSON.stringify(Object.assign({init: INIT}, body || {}));
-  const send = (m) => fetch(base + "/api/" + name, {method: "POST", headers: hdrs(m), body: data});
+  const send = (m) => {                                   // 25 soniyada javob kelmasa — to'xtatamiz (cheksiz «yuklanmoqda» bo'lmasin)
+    const ac = window.AbortController ? new AbortController() : null, tm = ac && setTimeout(() => ac.abort(), 25000);
+    return fetch(base + "/api/" + name, {method: "POST", headers: hdrs(m), body: data, signal: ac ? ac.signal : undefined})
+      .then(r => { clearTimeout(tm); if (!looksJson(r)) LASTERR = m + ": " + r.status + " " + (r.headers.get("Content-Type") || "?"); return r; },
+            e => { clearTimeout(tm); LASTERR = m + ": " + (e.name === "AbortError" ? "25 soniyada javob yo'q" : e.message); throw e; });
+  };
   const m1 = modeOf(base), m2 = m1 === "hdr" ? "plain" : "hdr";
   try { r = await send(m1); if (!looksJson(r)) throw new Error("html"); }     // tunnelning o'z sahifasi (JSON emas) ham ishlamadi deb olinadi
   catch (e0) {
@@ -1221,12 +1227,14 @@ async function reload() {
     if (ONGH && isPinggy(API)) {                          // bot pinggy tekin manzilida: GitHub'dagi sahifadan unga ulanib bo'lmaydi (pinggy o'z ogohlantirish sahifasini beradi).
       ltx.textContent = "Bot hozir pinggy tekin manzilida ishlayapti. Panelni o'sha manzilning o'zida ochamiz: keyingi sahifada «Continue» (Davom etish) tugmasini bir marta bosing.";
       const go = API + "/?api=" + encodeURIComponent(API) + "&tgd=" + encodeURIComponent(INIT) + (Q.get("cid") ? "&cid=" + encodeURIComponent(Q.get("cid")) : "") + location.hash;
-      sp.append(h("button", {cls: "btn pri", style: "width:auto;padding:12px 22px", on: {click: () => { location.href = go; }}}, "➡️ Panelni ochish"),
+      sp.append(h("div", {cls: "loadtx", style: "font-size:11px;opacity:.6;text-align:center;padding:0 24px"}, (LASTERR || "") + " · panel " + PAGE_VER),
+        h("button", {cls: "btn pri", style: "width:auto;padding:12px 22px", on: {click: () => { location.href = go; }}}, "➡️ Panelni ochish"),
         h("button", {cls: "btn", style: "width:auto;padding:10px 20px;margin-top:8px", on: {click: () => location.reload()}}, "🔄 Qayta urinish"));
       return;
     }
     ltx.textContent = "❌ " + e.message;
-    sp.append(h("button", {cls: "btn pri", style: "width:auto;padding:12px 22px", on: {click: () => location.reload()}}, "🔄 Qayta urinish"));
+    sp.append(h("div", {cls: "loadtx", style: "font-size:11px;opacity:.6;text-align:center;padding:0 24px"}, "Manzil: " + (API.replace(/^https?:\/\//, "") || "yo'q") + (LASTERR ? " · " + LASTERR : "") + " · panel " + PAGE_VER),
+      h("button", {cls: "btn pri", style: "width:auto;padding:12px 22px", on: {click: () => location.reload()}}, "🔄 Qayta urinish"));
   }
 })();
 </script></body></html>
